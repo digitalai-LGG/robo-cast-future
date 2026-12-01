@@ -103,6 +103,8 @@ export const officialMachineSpecifications: Record<string, MachineSpecificationT
       "https://www.modtechworld.com/product-detail.php?id=13",
       referenceNote,
     ),
+  ],
+  "4-pillar-soluble-wax-injector": [
     table(
       "Soluble wax — machine and injection specification",
       fourPillarSolubleWaxModels,
@@ -260,6 +262,8 @@ export const officialMachineSpecifications: Record<string, MachineSpecificationT
       "https://www.modtechworld.com/product-detail.php?id=14",
       referenceNote,
     ),
+  ],
+  "c-frame-soluble-wax-injector": [
     table(
       "Soluble wax — machine and injection specification",
       cFrameSolubleWaxModels,

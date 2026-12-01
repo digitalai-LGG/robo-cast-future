@@ -19,7 +19,7 @@ const initialData: DemoData = {
     {
       id: 1,
       message:
-        "Modtech will be participating in the following upcoming events in 2027: EICF Sweden: May 10th – 13th, 2027 | GIFA, Dusseldorf: June 21st – 25th, 2027",
+        "Modtech will be participating in the following upcoming events in 2027: EICE Dresden, Germany: May 10th – 13th, 2027 | GIFA, Dusseldorf: June 21st – 25th, 2027",
       redirect_url: "/blog#upcoming-events",
       is_visible: true,
       active_until: null,

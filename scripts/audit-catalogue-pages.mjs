@@ -71,12 +71,12 @@ const results = [];
 const issues = [];
 if (
   listingDivisions.length !== paths.length ||
-  divisionCounts.casting !== 23 ||
+  divisionCounts.casting !== 25 ||
   divisionCounts.robotics !== 0
 ) {
   issues.push({
     path: listingPath,
-    expectedDivisions: { casting: 23, robotics: 0 },
+    expectedDivisions: { casting: 25, robotics: 0 },
     divisionCounts,
     classifiedCards: listingDivisions.length,
   });
@@ -158,7 +158,7 @@ for (const page of ["/", "/divisions"]) {
 const filteredCatalogueChecks = {};
 const expectedFilteredCatalogues = {
   casting: {
-    products: 23,
+    products: 25,
     sections: [
       "wax-injection-machines",
       "wax-processing-conditioning",
