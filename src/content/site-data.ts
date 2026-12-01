@@ -1569,7 +1569,7 @@ export const upcomingEventsStory: {
   date: "UPCOMING · 2027",
   title: "Meet Modtech at EICE Dresden and GIFA 2027",
   excerpt:
-    "Modtech will be participating in EICE Dresden, Germany (May 10th – 13th, 2027) and GIFA, Dusseldorf (June 21st – 25th, 2027).",
+    "Modtech will be participating in EICE Dresden in Germany (May 10th – 13th, 2027) and GIFA, Dusseldorf (June 21st – 25th, 2027).",
   body: [
     "## Upcoming events",
     upcomingEventsIntro,
