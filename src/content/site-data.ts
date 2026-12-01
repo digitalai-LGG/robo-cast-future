@@ -1543,13 +1543,13 @@ export const upcomingEvents: Array<{
     title: "EICE Dresden",
     date: "May 10th – 13th, 2027",
     location: "Dresden · Germany",
-    image: automationImages.casePackerLine,
+    image: "/events/eicf-dresden-logo.png",
   },
   {
     title: "GIFA, Dusseldorf",
     date: "June 21st – 25th, 2027",
     location: "Dusseldorf · Germany",
-    image: automationImages.facility,
+    image: "/events/gifa-2027-poster.png",
   },
 ];
 
@@ -1577,7 +1577,7 @@ export const upcomingEventsStory: {
     "Our engineers will be on the floor with investment casting machines, robotic automation cells and turnkey line integration — bring your part drawings and cycle-time targets and we will walk through the options with you.",
     "[Book a meeting with our team](/contact) ahead of the show, or see the full exhibition calendar on the [blogs hub](/blog#upcoming-events).",
   ].join("\n\n"),
-  image: automationImages.facility,
-  imageWebp: automationImages.facility,
+  image: "/events/gifa-2027-poster.png",
+  imageWebp: "/events/gifa-2027-poster.png",
   category: "automation",
 };
