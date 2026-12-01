@@ -51,6 +51,11 @@ export const Route = createFileRoute("/machines")({
   component: MachinesRoute,
 });
 
+// Soluble-wax machines are identified by their name or slug, not their copy,
+// so the grouping stays correct even when descriptive text is edited.
+const isSolubleMachine = (machine: Machine) =>
+  /soluble/i.test(machine.title) || machine.slug.includes("soluble");
+
 const isCatalogueCutout = (machine: Machine) =>
   machine.image.includes("/productsimg/casting/") && machine.slug !== "automated-shelling-solution";
 
@@ -208,17 +213,60 @@ function MachinesPage() {
                       {section.machines.length} products
                     </span>
                   </div>
-                  <div className="cat-group grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {section.machines.map((machine, index) => (
-                      <MachineCard
-                        key={machine.slug}
-                        machine={machine}
-                        index={index}
-                        priority={sectionIndex === 0}
-                        activeDivision={activeDivision}
-                      />
-                    ))}
-                  </div>
+                  {section.id === "wax-injection-machines" ? (
+                    <div className="space-y-12">
+                      {[
+                        {
+                          key: "standard",
+                          title: "Standard Wax Injectors",
+                          description: "Machines for standard investment-casting wax.",
+                          machines: section.machines.filter(
+                            (machine) => !isSolubleMachine(machine),
+                          ),
+                        },
+                        {
+                          key: "soluble",
+                          title: "Soluble Wax Injectors",
+                          description: "Machines for soluble wax patterns.",
+                          machines: section.machines.filter((machine) => isSolubleMachine(machine)),
+                        },
+                      ]
+                        .filter((group) => group.machines.length > 0)
+                        .map((group) => (
+                          <div key={group.key} data-machine-subgroup={group.key}>
+                            <h4 className="mb-5 font-display text-xl font-bold tracking-tight">
+                              {group.title}
+                              <span className="ml-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                                {group.machines.length} products
+                              </span>
+                            </h4>
+                            <div className="cat-group grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                              {group.machines.map((machine, index) => (
+                                <MachineCard
+                                  key={machine.slug}
+                                  machine={machine}
+                                  index={index}
+                                  priority={sectionIndex === 0}
+                                  activeDivision={activeDivision}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  ) : (
+                    <div className="cat-group grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      {section.machines.map((machine, index) => (
+                        <MachineCard
+                          key={machine.slug}
+                          machine={machine}
+                          index={index}
+                          priority={sectionIndex === 0}
+                          activeDivision={activeDivision}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </section>
               ))}
             </div>
