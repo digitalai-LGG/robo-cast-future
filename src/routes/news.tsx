@@ -726,13 +726,13 @@ function StoryCard({
   const content = (
     <>
       <div
-        className={`on-dark relative overflow-hidden bg-carbon-2 ${featured ? "min-h-72 lg:min-h-[28rem]" : "aspect-[16/10]"}`}
+        className={`on-dark relative overflow-hidden ${story.image.startsWith("/events/") ? "bg-white" : "bg-carbon-2"} ${featured ? "min-h-72 lg:min-h-[28rem]" : "aspect-[16/10]"}`}
       >
         <img
           src={story.image}
           alt={story.title}
           loading={featured ? "eager" : "lazy"}
-          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          className={`absolute inset-0 h-full w-full transition duration-700 group-hover:scale-105 ${story.image.startsWith("/events/") ? "object-contain p-6" : "object-cover"}`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-carbon/80 via-transparent to-transparent" />
         <div className="absolute left-4 top-4 flex flex-wrap gap-2">
@@ -854,7 +854,7 @@ function StoryDialog({ story, onClose }: { story: UnifiedStory; onClose: () => v
         <img
           src={story.image}
           alt=""
-          className="aspect-[16/9] w-full object-cover sm:aspect-[16/7]"
+          className={`aspect-[16/9] w-full sm:aspect-[16/7] ${story.image.startsWith("/events/") ? "bg-white object-contain p-6" : "object-cover"}`}
         />
         <div className="px-5 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-9">
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
