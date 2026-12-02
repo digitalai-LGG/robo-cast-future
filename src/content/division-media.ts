@@ -11,8 +11,8 @@ import type { Mode } from "@/content/site-data";
  */
 export const divisionVideos = {
   casting: {
-    videoId: "Ah5mS5PDqwQ",
-    title: "Modtech AutoMode — Fully Automatic Wax Injection Machine",
+    videoId: "rArfx6gCAlY",
+    title: "Modtech Investment Casting",
     startAt: 0,
   },
   robotics: {
