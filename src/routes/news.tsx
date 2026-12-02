@@ -489,17 +489,27 @@ export function BlogsPage() {
               {upcomingEvents.map((event) => (
                 <li
                   key={event.title}
-                  className="rounded-2xl border border-foreground/15 bg-carbon-2/60 p-5 transition duration-300 hover:border-brand/60"
+                  className="overflow-hidden rounded-2xl border border-foreground/15 bg-carbon-2/60 transition duration-300 hover:border-brand/60"
                 >
-                  <h3 className="font-display text-lg font-bold leading-snug tracking-tight sm:text-xl">
-                    {event.title}
-                  </h3>
-                  <p className="mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-brand">
-                    <CalendarDays className="h-3.5 w-3.5" /> {event.date}
-                  </p>
-                  <p className="mt-2 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-foreground/55">
-                    <MapPin className="h-3.5 w-3.5 text-brand" /> {event.location}
-                  </p>
+                  <div className="relative aspect-[16/10] overflow-hidden bg-white">
+                    <img
+                      src={event.image}
+                      alt={event.title}
+                      loading="lazy"
+                      className="h-full w-full object-contain p-4"
+                    />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-display text-lg font-bold leading-snug tracking-tight sm:text-xl">
+                      {event.title}
+                    </h3>
+                    <p className="mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-brand">
+                      <CalendarDays className="h-3.5 w-3.5" /> {event.date}
+                    </p>
+                    <p className="mt-2 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-foreground/55">
+                      <MapPin className="h-3.5 w-3.5 text-brand" /> {event.location}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
