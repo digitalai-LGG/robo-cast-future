@@ -1466,8 +1466,8 @@ export const news: Array<{
     title: "Investment casting process engineering",
     excerpt:
       "A look at the controlled pouring and process discipline that support consistent investment-casting quality.",
-    image: automationImages.casting,
-    imageWebp: automationImages.casting,
+    image: "/blog/investment-casting-pour.jpg",
+    imageWebp: "/blog/investment-casting-pour.jpg",
     category: "casting",
   },
   {
