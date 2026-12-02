@@ -13,6 +13,14 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { MarkdownContent } from "@/components/markdown-content";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import {
   news,
@@ -180,6 +188,7 @@ export function BlogsPage() {
   const [contentType, setContentType] = useState<ContentFilter>("all");
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<UnifiedStory | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<(typeof upcomingEvents)[number] | null>(null);
   const queryClient = useQueryClient();
   const { data: loadedNews, isLoading: newsLoading } = useQuery({
     queryKey: ["public-news"],
@@ -490,6 +499,13 @@ export function BlogsPage() {
                 <li
                   key={event.title}
                   className="overflow-hidden rounded-2xl border border-foreground/15 bg-carbon-2/60 transition duration-300 hover:border-brand/60"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedEvent(event)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") setSelectedEvent(event);
+                  }}
+                  style={{ cursor: "pointer" }}
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-white">
                     <img
@@ -521,6 +537,52 @@ export function BlogsPage() {
               Book a meeting at the show <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+
+          <Dialog
+            open={selectedEvent !== null}
+            onOpenChange={(open) => {
+              if (!open) setSelectedEvent(null);
+            }}
+          >
+            <DialogContent className="max-w-lg">
+              {selectedEvent && (
+                <>
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-white">
+                    <img
+                      src={selectedEvent.image}
+                      alt={selectedEvent.title}
+                      className="h-full w-full object-contain p-4"
+                    />
+                  </div>
+                  <DialogHeader>
+                    <DialogTitle className="font-display text-2xl">
+                      {selectedEvent.title}
+                    </DialogTitle>
+                    <DialogDescription asChild>
+                      <div className="space-y-2 pt-2 text-sm text-foreground/80">
+                        <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-brand">
+                          <CalendarDays className="h-3.5 w-3.5" /> {selectedEvent.date}
+                        </p>
+                        <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-foreground/60">
+                          <MapPin className="h-3.5 w-3.5 text-brand" /> {selectedEvent.location}
+                        </p>
+                      </div>
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <Link
+                      to="/contact"
+                      search={{ machine: undefined }}
+                      onClick={() => setSelectedEvent(null)}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-foreground transition hover:brightness-110"
+                    >
+                      Book a meeting <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </DialogFooter>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
 
           <h3 className="reveal-on-scroll mt-12 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/50">
             Exhibition calendar
