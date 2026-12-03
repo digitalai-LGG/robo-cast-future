@@ -410,7 +410,7 @@ function AboutPage() {
                 {fieldPhotos.map((photo, index) => (
                   <figure
                     key={photo.id}
-                    className="field-story-card group flex w-[82vw] max-w-[22rem] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-deep sm:w-[23rem] lg:w-[calc((100%_-_2.5rem)/3)] lg:max-w-none"
+                    className={`field-story-card group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-deep ${photo.image_url.includes("/about/portrait/") ? "w-[62vw] max-w-[16rem] sm:w-[16rem] lg:w-[16rem] lg:max-w-none" : "w-[82vw] max-w-[22rem] sm:w-[23rem] lg:w-[calc((100%_-_2.5rem)/3)] lg:max-w-none"}`}
                   >
                     <div className="on-dark relative overflow-hidden">
                       <img
@@ -418,7 +418,7 @@ function AboutPage() {
                         alt={photo.alt_text}
                         loading="lazy"
                         decoding="async"
-                        className="aspect-video w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                        className={`w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none ${photo.image_url.includes("/about/portrait/") ? "aspect-[9/16]" : "aspect-video"}`}
                       />
                       <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-carbon/70 px-3 py-1.5 font-mono text-[9px] text-white backdrop-blur-md">
                         {String(index + 1).padStart(2, "0")} /{" "}
