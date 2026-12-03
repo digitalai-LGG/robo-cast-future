@@ -925,6 +925,7 @@ const castingMachines: Machine[] = [
       { label: "Air control", value: "Fixed or variable volume" },
       { label: "Pressure protection", value: "No dip below correct pressure" },
       { label: "Cleaning", value: "Manual / automatic option" },
+      { label: "Options", value: "Pressure indicators and alarms; automatic doors and covers" },
     ],
     officialSourceUrl: "https://www.modtechworld.com/product-detail.php?id=24",
   },
