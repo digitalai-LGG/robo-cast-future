@@ -959,6 +959,10 @@ const castingMachines: Machine[] = [
       { label: "Drain", value: "Bottom waste plug" },
       { label: "Options", value: "Recirculation · agitation · heating · spray rinse" },
       { label: "Automation", value: "Water infeed and automatic lid options" },
+      {
+        label: "Pre-wet options",
+        value: "Agitation, surface-clean device, manual or automatic cover, edge protection",
+      },
     ],
     specificationStatus: "source-review",
     specificationNote:
