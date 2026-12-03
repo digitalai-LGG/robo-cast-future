@@ -843,6 +843,8 @@ const castingMachines: Machine[] = [
       { label: "Vessel", value: "Hemispherical bottom with tapered walls" },
       { label: "Tank arrangement", value: "Mobile or fixed" },
       { label: "Maintenance access", value: "Pivoting mixer arrangement" },
+      { label: "Control options", value: "Analogue or digital; fixed or programmable PLC" },
+      { label: "Slurry handling", value: "Optional slurry pumping and transfer; tilting tank" },
     ],
     officialSourceUrl: "https://www.modtechworld.com/product-detail.php?id=21",
   },
