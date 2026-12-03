@@ -542,7 +542,7 @@ export const officialMachineSpecifications: Record<string, MachineSpecificationT
         ["Clamp force range (MT)", "5–30", "10–50", "20–100"],
         ["Daylight maximum (mm)", "600", "800", "1,000"],
         ["Daylight minimum (mm)", "150", "150", "150"],
-        ["Clearance between pillars (mm)", "720 × 550", "800 × 800", "1,000 × 1,000"],
+        ["Clamp platen W × D (mm)", "720 × 550", "800 × 800", "1,000 × 1,000"],
         ["Die clamping", "T-slot", "T-slot", "T-slot"],
         ["Single-shot capacity (cc)", "1,500", "3,500", "3,500"],
         ["Ceramic tank capacity", "35 L", "80 L", "80 L"],
