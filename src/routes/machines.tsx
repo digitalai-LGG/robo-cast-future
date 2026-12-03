@@ -130,13 +130,14 @@ function MachinesPage() {
             // fills the hero and matches the first frame of the video. The
             // division still is a cut-out that would letterbox into a panel.
             fallbackImageClassName="object-cover"
-            playingClassName="opacity-100 lg:opacity-80"
+            playingClassName="opacity-100 lg:opacity-50"
           />
           {/* Phones: a bottom fade that hands over to the copy below.
               Desktop: dark on the left so the headline stays readable,
               clearing to the right so the machine stays visible. */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon via-carbon/15 to-transparent lg:bg-gradient-to-r lg:from-carbon lg:via-carbon/70 lg:to-carbon/15" />
           <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-carbon via-carbon/20 to-carbon/45 lg:block" />
+          <div className="pointer-events-none absolute inset-0 bg-carbon/30" />
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-10" />
         </div>
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-0 lg:py-0">
