@@ -1028,6 +1028,11 @@ const castingMachines: Machine[] = [
       { label: "Recipes", value: "Unlimited" },
       { label: "Access", value: "Multi-level permissions" },
       { label: "Integration", value: "ERP ready" },
+      {
+        label: "Monitoring",
+        value: "Real-time shell-room, equipment and I/O status with fault logging",
+      },
+      { label: "Traceability", value: "Per-part shell weight checks and quality reports" },
     ],
     videos: [{ youtubeId: "4FHmghBbwS4", title: "Modtech Shell Dip Line" }],
     officialSourceUrl: "https://www.modtechworld.com/product-detail.php?id=32",
