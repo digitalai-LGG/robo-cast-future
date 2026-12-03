@@ -883,6 +883,10 @@ const castingMachines: Machine[] = [
       { label: "Media lift", value: "Auger / bucket elevator" },
       { label: "Speed", value: "Variable" },
       { label: "Monitoring", value: "Level sensors and usage alarm" },
+      {
+        label: "Options",
+        value: "Dust extraction, automatic filling, recipe-based flow, VFD, sand cleaning",
+      },
     ],
     specificationTables: officialMachineSpecifications["vertical-sander"],
   },
@@ -994,6 +998,7 @@ const castingMachines: Machine[] = [
       { label: "Mixing", value: "Dual motion" },
       { label: "Drive", value: "VFD controlled" },
       { label: "Control", value: "Fixed / programmable PLC" },
+      { label: "Options", value: "Magnetic covers, tank liners, edge covers, stoppage alarm" },
     ],
     specificationTables: officialMachineSpecifications["slurry-preparation-tank"],
   },
