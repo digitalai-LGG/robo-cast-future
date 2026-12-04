@@ -1555,18 +1555,29 @@ export const upcomingEvents: Array<{
   title: string;
   date: string;
   location: string;
-  image: string;
+  image?: string;
 }> = [
   {
     title: "EICF Dresden",
-    date: "May 10th – 13th, 2027",
-    location: "Dresden · Germany",
+    date: "May 18th – 21st, 2027",
+    location: "ICD, Dresden · Germany",
     image: "/events/eicf-dresden-logo.png",
+  },
+  {
+    title: "Metal China, Diecasting China & Nonferrous China",
+    date: "May 19th – 22nd, 2027",
+    location: "NCEC, Tianjin · China",
+  },
+  {
+    title: "LITMASH.RUSSIA & METALLURGY.RUSSIA",
+    date: "June 8th – 10th, 2027",
+    location: "VDNH Expo, Moscow · Russia",
+    image: "/events/litmash-russia-2027.png",
   },
   {
     title: "GIFA, Dusseldorf",
     date: "June 21st – 25th, 2027",
-    location: "Dusseldorf · Germany",
+    location: "Messe Düsseldorf · Germany",
     image: "/events/gifa-2027-poster.png",
   },
 ];
@@ -1587,7 +1598,7 @@ export const upcomingEventsStory: {
   date: "UPCOMING · 2027",
   title: "Meet Modtech at EICF Dresden and GIFA 2027",
   excerpt:
-    "Modtech will be participating in EICF Dresden in Germany (May 10th – 13th, 2027) and GIFA, Dusseldorf (June 21st – 25th, 2027).",
+    "Modtech will be participating in EICF Dresden in Germany (May 18th – 21st, 2027) and GIFA, Dusseldorf (June 21st – 25th, 2027).",
   body: [
     "## Upcoming events",
     upcomingEventsIntro,

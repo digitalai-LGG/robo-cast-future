@@ -507,13 +507,19 @@ export function BlogsPage() {
                   }}
                   style={{ cursor: "pointer" }}
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-white">
-                    <img
-                      src={event.image}
-                      alt={event.title}
-                      loading="lazy"
-                      className="h-full w-full object-contain p-4"
-                    />
+                  <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-white">
+                    {event.image ? (
+                      <img
+                        src={event.image}
+                        alt={event.title}
+                        loading="lazy"
+                        className="h-full w-full object-contain p-4"
+                      />
+                    ) : (
+                      <span className="px-6 text-center font-display text-lg font-bold leading-snug text-carbon">
+                        {event.title}
+                      </span>
+                    )}
                   </div>
                   <div className="p-5">
                     <h3 className="font-display text-lg font-bold leading-snug tracking-tight sm:text-xl">
@@ -547,12 +553,18 @@ export function BlogsPage() {
             <DialogContent className="max-w-lg">
               {selectedEvent && (
                 <>
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-white">
-                    <img
-                      src={selectedEvent.image}
-                      alt={selectedEvent.title}
-                      className="h-full w-full object-contain p-4"
-                    />
+                  <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-white">
+                    {selectedEvent.image ? (
+                      <img
+                        src={selectedEvent.image}
+                        alt={selectedEvent.title}
+                        className="h-full w-full object-contain p-4"
+                      />
+                    ) : (
+                      <span className="px-6 text-center font-display text-lg font-bold leading-snug text-carbon">
+                        {selectedEvent.title}
+                      </span>
+                    )}
                   </div>
                   <DialogHeader>
                     <DialogTitle className="font-display text-2xl">
