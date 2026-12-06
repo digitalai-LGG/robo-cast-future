@@ -97,7 +97,7 @@ function ContactPage() {
       />
 
       <section className="relative bg-background px-5 py-9 sm:px-8 sm:py-16">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-10">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-2 lg:gap-10">
           {/* Contact details */}
           <div className="reveal-on-scroll order-2 min-w-0 space-y-3 lg:order-1">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Contact us directly</h2>
@@ -134,7 +134,7 @@ function ContactPage() {
                 </div>
                 <a
                   href={`mailto:${global.automation_email}`}
-                  className="mt-1 block break-all font-display text-sm font-semibold text-foreground transition group-hover:text-brand sm:text-base"
+                  className="mt-1 block break-all font-display text-base font-bold text-foreground transition group-hover:text-brand sm:text-lg"
                 >
                   {global.automation_email}
                 </a>
