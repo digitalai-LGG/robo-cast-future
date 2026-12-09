@@ -7,6 +7,7 @@ import {
 } from "@/content/official-machine-specifications";
 
 const castingImg = automationImages.casting;
+const castingProcessImage = "/casting-process.png";
 const castingProductImage = (filename: string) => `/productsimg/casting/${filename}`;
 const castingGalleryImage = (machine: string, filename: string) =>
   `/productsimg/casting/gallery/${machine}/${filename}?v=2`;
@@ -139,7 +140,7 @@ export const divisions: Array<{
     code: "DIV.01",
     title: "Investment Casting",
     tag: "Precision foundry machinery",
-    image: automationImages.castingMachine,
+    image: castingProcessImage,
     category: "casting",
     description:
       "End-to-end casting line equipment — wax injectors, conditioning tanks, slurry preparation tanks, vertical sanders, and ceramic injectors built for industrial reliability.",
@@ -1484,8 +1485,8 @@ export const news: Array<{
     title: "Investment casting process engineering",
     excerpt:
       "A look at the controlled pouring and process discipline that support consistent investment-casting quality.",
-    image: "/blog/investment-casting-pour.jpg",
-    imageWebp: "/blog/investment-casting-pour.jpg",
+    image: castingProcessImage,
+    imageWebp: castingProcessImage,
     category: "casting",
   },
   {
@@ -1567,6 +1568,7 @@ export const upcomingEvents: Array<{
     title: "Metal China, Diecasting China & Nonferrous China",
     date: "May 19th – 22nd, 2027",
     location: "NCEC, Tianjin · China",
+    image: "/events/metal-china-2027.png",
   },
   {
     title: "LITMASH.RUSSIA & METALLURGY.RUSSIA",

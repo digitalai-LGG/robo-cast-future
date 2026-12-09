@@ -447,24 +447,16 @@
     animation: marquee 38s linear infinite;
   }
   .announcement-bar {
-    --announcement-red-deep: oklch(0.39 0.17 27);
-    --announcement-red: oklch(0.58 0.23 27);
-    --announcement-red-soft: oklch(0.7 0.19 24);
-    --announcement-foreground: oklch(0.985 0.004 25);
+    --announcement-foreground: #000;
     position: relative;
     isolation: isolate;
     display: flex;
     height: 2.125rem;
     overflow: hidden;
     border-bottom: 1px solid color-mix(in oklab, var(--announcement-foreground) 22%, transparent);
-    background: linear-gradient(
-      100deg,
-      var(--announcement-red-deep),
-      var(--announcement-red) 46%,
-      var(--announcement-red-soft)
-    );
+    background: var(--brand);
     color: var(--announcement-foreground);
-    box-shadow: 0 8px 26px -16px color-mix(in oklab, var(--announcement-red) 78%, transparent);
+    box-shadow: 0 8px 26px -16px color-mix(in oklab, var(--brand) 78%, transparent);
   }
   .announcement-bar::before {
     content: "";
@@ -491,8 +483,8 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0 1rem 0 1.25rem;
-    background: color-mix(in oklab, var(--carbon) 90%, var(--announcement-red-deep));
-    color: color-mix(in oklab, var(--announcement-red-soft) 82%, white);
+    background: color-mix(in oklab, var(--brand) 78%, black);
+    color: var(--announcement-foreground);
     font-family: var(--font-mono);
     font-size: 0.6rem;
     font-weight: 700;

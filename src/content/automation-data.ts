@@ -12,7 +12,8 @@ const robotCobot = "/productsimg/robots/robot-cobot.png";
 const robotLinear = "/productsimg/robots/robot-linear.jpg";
 const robotPalletizer = "/productsimg/robots/robot-palletizer.jpg";
 const robotScara = "/productsimg/robots/robot-scara.jpg";
-const castingMachine = "/productsimg/casting/igt-wax-injector.png";
+const castingProcess = "/casting-process.png";
+const castingMachine = castingProcess;
 import caseErectorFloor from "@/assets/automation/installations/case-erector-floor.png";
 import caseErectorOpen from "@/assets/automation/installations/case-erector-open.png";
 import casePackerFloor from "@/assets/automation/installations/case-packer-floor.png";
@@ -59,7 +60,7 @@ export const automationImages = {
   machineTendingCnc,
   visionInspection,
   facility,
-  casting,
+  casting: castingProcess,
 };
 
 export const automationStats = [

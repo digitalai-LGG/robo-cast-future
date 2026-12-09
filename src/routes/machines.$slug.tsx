@@ -623,7 +623,7 @@ function MachineDetail() {
 
           <section
             id="specifications"
-            className="order-2 scroll-mt-[calc(var(--header-h)_+_4.5rem)] pb-14"
+            className="order-2 scroll-mt-[calc(var(--header-h)_+_4.5rem)] pb-8 sm:pb-10"
           >
             <div
               className={`reveal-on-scroll gap-8 ${
@@ -714,7 +714,7 @@ function MachineDetail() {
               </div>
 
               {m.specificationTables?.length ? (
-                <div className="mt-8 space-y-6">
+                <div className="mt-6 space-y-4">
                   {m.specificationTables.map((specificationTable, index) => (
                     <SpecificationTableCard
                       key={specificationTable.title}
@@ -908,16 +908,16 @@ function SpecificationTableCard({
       className="reveal-on-scroll overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-500 hover:border-brand/30 hover:shadow-deep"
       data-reveal-delay={Math.min(index * 90, 180)}
     >
-      <header className="relative overflow-hidden border-b border-border bg-gradient-to-r from-secondary/60 via-secondary/25 to-brand/[0.08] px-4 py-4 sm:px-6 sm:py-5">
+      <header className="relative overflow-hidden border-b border-border bg-gradient-to-r from-secondary/60 via-secondary/25 to-brand/[0.08] px-4 py-3 sm:px-5 sm:py-4">
         <div className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full border border-brand/15" />
         <div className="pointer-events-none absolute -right-8 -top-12 h-28 w-28 rounded-full border border-brand/10" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand/25 bg-brand/10 text-brand shadow-[0_0_24px_-12px_var(--brand)]">
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-brand/25 bg-brand/10 text-brand shadow-[0_0_24px_-12px_var(--brand)]">
               <TableIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              <p className="font-display text-base font-bold tracking-tight text-foreground sm:text-lg">
                 {specificationTable.title}
               </p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[8px] uppercase tracking-[0.15em] text-muted-foreground sm:text-[9px]">
@@ -944,11 +944,11 @@ function SpecificationTableCard({
           )}
         </div>
 
-        <div className="relative mt-4 flex gap-2 overflow-x-auto pb-1">
+        <div className="relative mt-3 flex gap-2 overflow-x-auto pb-0.5">
           {specificationTable.columns.map((column, columnIndex) => (
             <span
               key={column}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-background/35 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-foreground/85"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-background/35 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.1em] text-foreground/85"
             >
               <span className="text-brand">{String(columnIndex + 1).padStart(2, "0")}</span>
               {column}
@@ -973,7 +973,7 @@ function SpecificationTableCard({
             <tr className="border-b border-border bg-carbon text-foreground">
               <th
                 scope="col"
-                className="sticky left-0 z-20 min-w-64 border-r border-border bg-carbon px-5 py-4 font-mono text-[9px] font-semibold uppercase tracking-[0.14em]"
+                className="sticky left-0 z-20 min-w-60 border-r border-border bg-carbon px-4 py-3 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]"
               >
                 <span className="flex items-center gap-2">
                   <SlidersHorizontal className="h-3.5 w-3.5 text-brand" /> Technical parameter
@@ -983,7 +983,7 @@ function SpecificationTableCard({
                 <th
                   key={column}
                   scope="col"
-                  className="min-w-44 border-r border-border px-4 py-4 text-center last:border-r-0"
+                  className="min-w-44 border-r border-border px-3 py-3 text-center last:border-r-0"
                 >
                   <span className="block font-mono text-[8px] font-medium uppercase tracking-[0.14em] text-brand">
                     Model {String(columnIndex + 1).padStart(2, "0")}
@@ -1003,7 +1003,7 @@ function SpecificationTableCard({
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 min-w-64 border-r border-border bg-inherit px-5 py-3.5 font-mono text-[9px] font-medium uppercase leading-relaxed tracking-[0.1em] text-muted-foreground transition duration-200"
+                    className="sticky left-0 z-10 min-w-60 border-r border-border bg-inherit px-4 py-2.5 font-mono text-[9px] font-medium uppercase leading-snug tracking-[0.08em] text-muted-foreground transition duration-200"
                   >
                     <span className="flex items-start gap-3">
                       <span className="mt-0.5 text-[8px] text-brand/70">
@@ -1015,7 +1015,7 @@ function SpecificationTableCard({
                   {row.values.map((value, valueIndex) => (
                     <td
                       key={`${row.label}-${specificationTable.columns[valueIndex]}`}
-                      className="border-r border-border/70 px-4 py-3.5 text-center text-xs font-medium leading-relaxed text-foreground/90 last:border-r-0"
+                      className="border-r border-border/70 px-3 py-2.5 text-center text-xs font-medium leading-snug text-foreground/90 last:border-r-0"
                     >
                       {value}
                     </td>
@@ -1031,7 +1031,7 @@ function SpecificationTableCard({
         {specificationTable.rows.map((row, rowIndex) => (
           <section
             key={row.label}
-            className={`px-4 py-4 ${rowIndex % 2 === 1 ? "bg-secondary/[0.12]" : "bg-card"}`}
+            className={`px-4 py-3 ${rowIndex % 2 === 1 ? "bg-secondary/[0.12]" : "bg-card"}`}
           >
             <div className="flex items-start gap-3">
               <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border border-brand/20 bg-brand/10 font-mono text-[8px] font-semibold text-brand">
@@ -1041,16 +1041,16 @@ function SpecificationTableCard({
                 {row.label}
               </h4>
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-2">
+            <dl className="mt-2 grid grid-cols-2 gap-2">
               {row.values.map((value, valueIndex) => (
                 <div
                   key={`${row.label}-${specificationTable.columns[valueIndex]}`}
-                  className="min-w-0 rounded-lg border border-border bg-background/35 px-3 py-2.5"
+                  className="min-w-0 rounded-lg border border-border bg-background/35 px-3 py-2"
                 >
                   <dt className="truncate font-mono text-[7px] uppercase tracking-[0.1em] text-brand">
                     {specificationTable.columns[valueIndex]}
                   </dt>
-                  <dd className="mt-1.5 break-words text-[11px] font-semibold leading-relaxed text-foreground/90">
+                  <dd className="mt-1 break-words text-[11px] font-semibold leading-snug text-foreground/90">
                     {value}
                   </dd>
                 </div>

@@ -118,7 +118,7 @@ function HomePage() {
                 variant="outline"
                 className="h-12 border-foreground/30 bg-carbon/50 px-6 font-mono text-xs uppercase tracking-wider backdrop-blur hover:border-brand hover:bg-carbon/80 hover:text-brand max-[420px]:w-full"
               >
-                <Link to="/machines" search={{ division: "robotics" }}>
+                <Link to="/contact" search={{ machine: undefined }}>
                   {content.secondary_cta} <ArrowUpRight />
                 </Link>
               </Button>

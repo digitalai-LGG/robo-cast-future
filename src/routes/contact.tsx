@@ -97,7 +97,87 @@ function ContactPage() {
       />
 
       <section className="relative bg-background px-5 py-9 sm:px-8 sm:py-16">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-2 lg:gap-10">
+        <div className="mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(22rem,1.18fr)_minmax(0,0.82fr)] lg:gap-6">
+          <div className="reveal-on-scroll order-1 min-w-0 space-y-4">
+            <h2 className="font-display text-lg font-bold uppercase tracking-tight sm:text-xl">
+              Casting enquiry
+            </h2>
+            <div className="group flex min-w-0 items-start gap-3 rounded-2xl border border-brand/25 bg-card p-5 transition-colors hover:border-brand/60 sm:gap-4 sm:p-6">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-secondary/40 text-brand sm:h-11 sm:w-11">
+                <Factory className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm font-bold leading-snug text-foreground">
+                  Investment casting machinery enquiry
+                </div>
+                <a href={`mailto:${global.primary_email}`} className="mt-1 block break-all font-display text-sm font-bold text-foreground transition group-hover:text-brand sm:text-base">
+                  {global.primary_email}
+                </a>
+                <a href={`tel:${telHref(primaryPhone)}`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground transition hover:text-brand">
+                  <Phone className="h-3.5 w-3.5" /> {primaryPhone}
+                </a>
+              </div>
+            </div>
+            <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-foreground">Workshop · Ahmedabad</div>
+                <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{global.address}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="order-2 min-w-0">
+            <EnquiryForm
+              heading={machine ? "Enquire about this machine" : undefined}
+              initialMessage={initialMessage}
+            />
+          </div>
+
+          <div className="reveal-on-scroll order-3 min-w-0 space-y-4">
+            <h2 className="font-display text-lg font-bold uppercase tracking-tight sm:text-xl">
+              Robotics enquiry
+            </h2>
+            <div className="group flex min-w-0 items-start gap-3 rounded-2xl border border-brand/25 bg-card p-5 transition-colors hover:border-brand/60 sm:gap-4 sm:p-6">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-secondary/40 text-brand sm:h-11 sm:w-11">
+                <Bot className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm font-bold leading-snug text-foreground">
+                  Robotics &amp; automation enquiry
+                </div>
+                <a href={`mailto:${global.automation_email}`} className="mt-1 block break-all font-display text-sm font-bold text-foreground transition group-hover:text-brand sm:text-base">
+                  {global.automation_email}
+                </a>
+                <a href={`tel:${telHref(automationPhone)}`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground transition hover:text-brand">
+                  <Phone className="h-3.5 w-3.5" /> {automationPhone}
+                </a>
+              </div>
+            </div>
+            <div className="group flex min-w-0 items-start gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-brand/60 sm:gap-4 sm:p-6">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-secondary/40 text-brand sm:h-11 sm:w-11">
+                <Headset className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-foreground">Customer support</div>
+                <a href={`tel:${telHref(supportPhone)}`} className="mt-1 block font-display text-sm font-semibold text-foreground transition group-hover:text-brand sm:text-base">
+                  {supportPhone}
+                </a>
+                <p className="mt-1 text-xs text-muted-foreground">Service, spares and on-site assistance</p>
+              </div>
+            </div>
+            <details className="group rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <summary className="cursor-pointer font-display text-sm font-bold text-foreground marker:text-brand">
+                Spares &amp; vendor enquiries
+              </summary>
+              <div className="mt-3 grid gap-3 border-t border-border pt-3 text-sm">
+                <a href={`mailto:${companyContact.sparesEmail}`} className="break-all text-brand hover:underline">Spares: {companyContact.sparesEmail}</a>
+                <a href={`mailto:${companyContact.vendorEmail}`} className="break-all text-brand hover:underline">Vendors: {companyContact.vendorEmail}</a>
+              </div>
+            </details>
+          </div>
+
+          <div className="hidden">
           {/* Contact details */}
           <div className="reveal-on-scroll order-2 min-w-0 space-y-3 lg:order-1">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Contact us directly</h2>
@@ -204,6 +284,7 @@ function ContactPage() {
               initialMessage={initialMessage}
             />
           </div>
+          </div>
         </div>
       </section>
 
@@ -214,7 +295,7 @@ function ContactPage() {
               <Globe2 className="h-4 w-4" aria-hidden="true" /> Global contacts
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold sm:text-4xl">
-              Talk to a local representative.
+              Talk to a global representative.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Direct contacts for Russia, Germany and South Korea.
