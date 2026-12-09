@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { Megaphone, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Bot, ChevronDown, Factory, Megaphone, Menu, X } from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { safeAnnouncementUrl, type Announcement } from "@/lib/announcement";
+import type { Mode } from "@/content/site-data";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home" },
@@ -13,6 +14,114 @@ const NAV_ITEMS = [
   { to: "/careers", label: "Careers" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
+type DivisionMenuItem = {
+  label: string;
+  href: string;
+  children?: Array<{ label: string; href: string }>;
+};
+
+const DIVISION_MENU: Array<{
+  mode: Mode;
+  code: string;
+  label: string;
+  eyebrow: string;
+  description: string;
+  items: DivisionMenuItem[];
+}> = [
+  {
+    mode: "casting",
+    code: "DIV.01",
+    label: "Investment Casting",
+    eyebrow: "Precision foundry machinery",
+    description: "Wax, ceramic shell and post-cast systems for a complete foundry line.",
+    items: [
+      {
+        label: "Wax injectors & soluble wax",
+        href: "/machines?division=casting#wax-injection-machines",
+        children: [
+          { label: "4-Pillar Wax Injector", href: "/machines/4-pillar-wax-injector" },
+          { label: "4-Pillar Soluble Wax Injector", href: "/machines/4-pillar-soluble-wax-injector" },
+          { label: "C-Frame Wax Injector", href: "/machines/c-frame-wax-injector" },
+          { label: "C-Frame Soluble Wax Injector", href: "/machines/c-frame-soluble-wax-injector" },
+          { label: "Automode Wax Injector", href: "/machines/automode-wax-injector" },
+        ],
+      },
+      {
+        label: "Wax preparation & conditioning",
+        href: "/machines?division=casting#wax-processing-conditioning",
+        children: [
+          { label: "Wax Extruder", href: "/machines/wax-extruder-standard" },
+          { label: "Heavy-Duty Wax Extruder", href: "/machines/wax-extruder-heavy-duty" },
+          { label: "Wax Melting Tank", href: "/machines/wax-melting-tank" },
+          { label: "Wax Conditioning Tank", href: "/machines/wax-conditioning-tank" },
+        ],
+      },
+      {
+        label: "Ceramic injectors",
+        href: "/machines?division=casting#ceramic-injectors",
+        children: [
+          { label: "4-Pillar Ceramic Injector", href: "/machines/4-pillar-ceramic-injector" },
+          { label: "C-Frame Ceramic Core Injector", href: "/machines/c-frame-ceramic-core-injector" },
+        ],
+      },
+      {
+        label: "Robotic shelling line",
+        href: "/machines?division=casting#shelling-solutions",
+        children: [
+          { label: "Vertical Sander", href: "/machines/vertical-sander" },
+          { label: "Fluidized Bed System", href: "/machines/fluidized-bed-system" },
+          { label: "Slurry Preparation Tank", href: "/machines/slurry-preparation-tank" },
+          { label: "Automated Shelling Solution", href: "/machines/automated-shelling-solution" },
+        ],
+      },
+      {
+        label: "Fettling & post-cast",
+        href: "/machines?division=casting#fettling-equipment",
+        children: [
+          { label: "Cut-off Machine", href: "/machines/cut-off-machine" },
+          { label: "Shell Knock-off Machine", href: "/machines/shell-knock-off-machine" },
+        ],
+      },
+    ],
+  },
+  {
+    mode: "robotics",
+    code: "DIV.02",
+    label: "Robotics & Automation",
+    eyebrow: "Turnkey production cells",
+    description: "Connected robot cells, vision and controls engineered around your process.",
+    items: [
+      {
+        label: "End-of-line packaging",
+        href: "/machines?division=robotics#end-of-line-packaging",
+        children: [
+          { label: "Robotic Case Erector", href: "/machines/robotic-case-erector" },
+          { label: "Robotic Case Packer", href: "/machines/robotic-case-packer" },
+        ],
+      },
+      {
+        label: "Palletizing & case handling",
+        href: "/machines?division=robotics#end-of-line-packaging",
+        children: [{ label: "Robotic Palletizing", href: "/machines/robotic-palletizing" }],
+      },
+      {
+        label: "Pick & place systems",
+        href: "/machines?division=robotics#flexible-industrial-automation",
+        children: [{ label: "Robotic Pick & Place", href: "/machines/robotic-pick-and-place" }],
+      },
+      {
+        label: "Vision-guided automation",
+        href: "/machines?division=robotics#flexible-industrial-automation",
+        children: [{ label: "Vision System", href: "/machines/robotic-vision-system" }],
+      },
+      {
+        label: "PLC, HMI & safety integration",
+        href: "/machines?division=robotics#flexible-industrial-automation",
+      },
+    ],
+  },
+];
 
 export function SiteHeader({ announcement }: { announcement: Announcement | null }) {
   const [open, setOpen] = useState(false);
@@ -81,16 +190,24 @@ export function SiteHeader({ announcement }: { announcement: Announcement | null
           className="hidden min-w-0 items-center justify-center gap-0.5 font-display text-[13px] font-medium xl:flex"
         >
           {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              data-active={isNavItemActive(item.to)}
-              className={`nav-link whitespace-nowrap rounded-md px-2.5 py-2 ${
-                isNavItemActive(item.to) ? "text-brand" : "text-foreground/80 hover:text-brand"
-              }`}
-            >
-              {item.label}
-            </Link>
+            item.to === "/divisions" ? (
+              <DesktopDivisionMenu
+                key={item.to}
+                active={isNavItemActive(item.to)}
+                onNavigate={() => setOpen(false)}
+              />
+            ) : (
+              <Link
+                key={item.to}
+                to={item.to}
+                data-active={isNavItemActive(item.to)}
+                className={`nav-link whitespace-nowrap rounded-md px-2.5 py-2 ${
+                  isNavItemActive(item.to) ? "text-brand" : "text-foreground/80 hover:text-brand"
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
           ))}
         </nav>
 
@@ -118,25 +235,314 @@ export function SiteHeader({ announcement }: { announcement: Announcement | null
             aria-label="Mobile navigation"
             className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8"
           >
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                data-active={isNavItemActive(item.to)}
-                className={`flex min-h-11 items-center rounded-lg px-4 py-2.5 font-display text-[15px] transition ${
-                  isNavItemActive(item.to)
-                    ? "bg-brand/12 font-semibold text-brand"
-                    : "font-medium text-foreground/85 hover:bg-secondary/40 hover:text-brand"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_ITEMS.map((item) =>
+              item.to === "/divisions" ? (
+                <MobileDivisionMenu
+                  key={item.to}
+                  active={isNavItemActive(item.to)}
+                  onNavigate={() => setOpen(false)}
+                />
+              ) : (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpen(false)}
+                  data-active={isNavItemActive(item.to)}
+                  className={`flex min-h-11 items-center rounded-lg px-4 py-2.5 font-display text-[15px] transition ${
+                    isNavItemActive(item.to)
+                      ? "bg-brand/12 font-semibold text-brand"
+                      : "font-medium text-foreground/85 hover:bg-secondary/40 hover:text-brand"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
           </nav>
         </div>
       )}
     </header>
+  );
+}
+
+function DesktopDivisionMenu({
+  active,
+  onNavigate,
+}: {
+  active: boolean;
+  onNavigate: () => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [expandedItem, setExpandedItem] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  const closeMenu = () => {
+    setIsOpen(false);
+    setExpandedItem(null);
+    onNavigate();
+  };
+
+  return (
+    <div ref={menuRef} className="group relative">
+      <button
+        type="button"
+        data-active={active}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((current) => !current)}
+        className={`nav-link inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 ${
+          active ? "text-brand" : "text-foreground/80 hover:text-brand"
+        }`}
+      >
+        Divisions
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition duration-200 ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      <div
+        className={`pointer-events-none invisible absolute left-1/2 top-full z-50 max-h-[calc(100dvh-7.5rem)] w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto overscroll-contain pt-3 opacity-0 transition duration-200 ${
+          isOpen ? "pointer-events-auto visible opacity-100" : ""
+        }`}
+      >
+        <div className="overflow-hidden rounded-2xl border border-brand/20 bg-card/95 shadow-deep backdrop-blur-xl">
+          <div className="grid lg:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="border-b border-border bg-carbon/60 p-5 lg:border-b-0 lg:border-r lg:p-6">
+              <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-brand">
+                Explore Modtech
+              </p>
+              <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-foreground">
+                Two divisions.
+                <span className="block text-gradient-brand">One engineering team.</span>
+              </h2>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Choose a process family to open its machines, systems and capabilities.
+              </p>
+              <Link
+                to="/divisions"
+                onClick={closeMenu}
+                className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-brand transition hover:gap-3"
+              >
+                View all divisions <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {DIVISION_MENU.map((division) => {
+              const Icon = division.mode === "casting" ? Factory : Bot;
+              return (
+                <div
+                  key={division.mode}
+                  className="border-b border-border p-5 last:border-b-0 lg:border-b-0 lg:p-6"
+                >
+                  <a
+                    href={`/machines?division=${division.mode}`}
+                    onClick={closeMenu}
+                    className="group/division flex items-start gap-3 rounded-xl p-1 transition hover:bg-secondary/45"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-brand/25 bg-brand/10 text-brand">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-brand">
+                        {division.code}
+                      </span>
+                      <span className="mt-1 block font-display text-lg font-bold text-foreground">
+                        {division.label}
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                        {division.description}
+                      </span>
+                    </span>
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-brand opacity-0 transition group-hover/division:translate-x-1 group-hover/division:opacity-100" />
+                  </a>
+                  <ul className="relative mt-4 space-y-1 border-l border-brand/30 pl-4 pt-1 before:absolute before:-left-px before:top-0 before:h-full before:w-px before:bg-gradient-to-b before:from-brand before:via-brand/30 before:to-transparent">
+                    {division.items.map((item) => {
+                      const hasChildren = Boolean(item.children?.length);
+                      const itemKey = `${division.mode}:${item.label}`;
+                      const isExpanded = expandedItem === itemKey;
+                      return (
+                        <li key={item.label}>
+                          {hasChildren ? (
+                            <>
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-controls={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
+                                onClick={() =>
+                                  setExpandedItem((current) => (current === itemKey ? null : itemKey))
+                                }
+                                className={`relative flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 ${
+                                  isExpanded
+                                    ? "bg-brand/12 font-semibold text-brand"
+                                    : "text-muted-foreground hover:bg-brand/10 hover:text-brand"
+                                }`}
+                              >
+                                {item.label}
+                                <ChevronDown
+                                  className={`h-3.5 w-3.5 shrink-0 transition ${
+                                    isExpanded ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </button>
+                              {isExpanded && (
+                                <div
+                                  id={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
+                                  className="ml-3 mt-1 space-y-0.5 border-l border-brand/20 pl-3"
+                                >
+                                  {item.children?.map((child) => (
+                                    <a
+                                      key={child.label}
+                                      href={child.href}
+                                      onClick={closeMenu}
+                                      className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                                    >
+                                      {child.label}
+                                      <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <a
+                              href={item.href}
+                              onClick={closeMenu}
+                              className="relative flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-muted-foreground transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 hover:bg-brand/10 hover:text-brand"
+                            >
+                              {item.label}
+                              <ArrowRight className="h-3 w-3 shrink-0 opacity-50" />
+                            </a>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MobileDivisionMenu({
+  active,
+  onNavigate,
+}: {
+  active: boolean;
+  onNavigate: () => void;
+}) {
+  const [expandedItem, setExpandedItem] = useState<string | null>(null);
+
+  return (
+    <details className="group rounded-xl border border-border/70 bg-background/35">
+      <summary
+        className={`flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-4 py-2.5 font-display text-[15px] transition marker:hidden ${
+          active ? "font-semibold text-brand" : "font-medium text-foreground/85"
+        }`}
+      >
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+          Divisions
+        </span>
+        <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-border px-3 pb-3 pt-2">
+        <Link
+          to="/divisions"
+          onClick={onNavigate}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand hover:bg-brand/10"
+        >
+          View all divisions <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+        {DIVISION_MENU.map((division) => {
+          const Icon = division.mode === "casting" ? Factory : Bot;
+          return (
+            <div key={division.mode} className="mt-2 rounded-xl border border-border/70 bg-card/60 p-3">
+              <a
+                href={`/machines?division=${division.mode}`}
+                onClick={onNavigate}
+                className="flex items-center gap-3 text-sm font-bold text-foreground"
+              >
+                <Icon className="h-4 w-4 text-brand" />
+                {division.label}
+                <ArrowRight className="ml-auto h-3.5 w-3.5 text-brand" />
+              </a>
+              <div className="mt-2 grid gap-1 border-t border-border/70 pt-2">
+                {division.items.map((item) => {
+                  const hasChildren = Boolean(item.children?.length);
+                  const itemKey = `${division.mode}:${item.label}`;
+                  const isExpanded = expandedItem === itemKey;
+                  return hasChildren ? (
+                    <div key={item.label}>
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() =>
+                          setExpandedItem((current) => (current === itemKey ? null : itemKey))
+                        }
+                        className={`flex w-full items-center justify-between rounded-lg px-2 py-2 text-left text-xs transition ${
+                          isExpanded
+                            ? "bg-brand/12 font-semibold text-brand"
+                            : "text-muted-foreground hover:bg-brand/10 hover:text-brand"
+                        }`}
+                      >
+                        {item.label}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition ${isExpanded ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                      {isExpanded && (
+                        <div className="ml-3 grid gap-1 border-l border-brand/25 pl-3">
+                          {item.children?.map((child) => (
+                            <a
+                              key={child.label}
+                              href={child.href}
+                              onClick={onNavigate}
+                              className="flex items-center justify-between rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                            >
+                              {child.label}
+                              <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={onNavigate}
+                      className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                    >
+                      {item.label}
+                      <ArrowRight className="h-3 w-3 shrink-0 opacity-50" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </details>
   );
 }
 

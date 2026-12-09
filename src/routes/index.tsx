@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Check, Factory, Globe2, Wrench } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
-import { HeroVideoBackground } from "@/components/hero-video-background";
 import { PresenceMarquee } from "@/components/presence-marquee";
 import { Button } from "@/components/ui/button";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
-import { processSteps, stats, type Mode } from "@/content/site-data";
+import { modeData, processSteps, type Mode } from "@/content/site-data";
 import { presenceCountries } from "@/content/global-presence";
 import { useSiteContent } from "@/lib/site-content";
 import { automationImages } from "@/content/automation-data";
@@ -27,13 +26,6 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      {
-        rel: "preload",
-        as: "image",
-        href: "/modtech-home-poster.webp",
-      },
     ],
   }),
   component: HomePage,
@@ -73,76 +65,29 @@ function HomePage() {
 
   return (
     <PageShell>
-      <section className="home-hero on-dark relative isolate overflow-hidden bg-carbon lg:-mt-[4.5rem] lg:min-h-svh lg:pt-[4.5rem]">
-        <div className="absolute inset-0 -z-20 overflow-hidden">
-          <HeroVideoBackground
-            videoSrc="/modtech-home-hero.mp4"
-            posterSrc="/modtech-home-poster.webp"
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-carbon via-carbon/80 to-carbon/35 lg:bg-gradient-to-r lg:from-carbon lg:via-carbon/80 lg:to-carbon/20" />
-        <div className="pointer-events-none absolute inset-0 -z-10 hidden bg-gradient-to-t from-carbon via-transparent to-carbon/40 lg:block" />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-10 lg:opacity-20" />
+      <section className="home-hero on-dark relative isolate overflow-hidden bg-carbon lg:-mt-[4.5rem] lg:pt-[4.5rem]">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-20" />
+        <div className="pointer-events-none absolute -left-40 top-24 -z-10 h-96 w-96 rounded-full bg-brand/[0.08] blur-3xl" />
+        <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-copper/[0.08] blur-3xl" />
 
-        <div className="mx-auto grid min-h-[34rem] max-w-7xl content-end gap-8 px-5 pb-8 pt-10 sm:min-h-[36rem] sm:gap-10 sm:px-8 sm:pb-10 sm:pt-12 lg:min-h-[calc(100svh-4.5rem)] lg:content-center lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-end lg:pb-16 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0 max-w-4xl">
-            <h1
-              className="reveal max-w-4xl font-display text-[clamp(2.2rem,7vw,6rem)] font-bold leading-[1.02] sm:leading-[0.98]"
-              style={{ animationDelay: "80ms" }}
-            >
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pb-14 sm:pt-14 lg:pb-16 lg:pt-20">
+          <header className="reveal mx-auto max-w-4xl text-center" style={{ animationDelay: "80ms" }}>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-brand sm:text-xs">
+              {content.eyebrow}
+            </p>
+            <h1 className="mt-4 font-display text-[clamp(2.5rem,6vw,5.75rem)] font-bold leading-[0.96] tracking-[-0.045em]">
               {heroTitle}
-              <span className="mt-2 block text-brand">{heroAccent}</span>
+              <span className="mt-2 block text-gradient-brand">{heroAccent}</span>
             </h1>
-            <p
-              className="reveal mt-5 max-w-2xl text-sm leading-relaxed text-foreground/80 sm:mt-7 sm:text-lg"
-              style={{ animationDelay: "160ms" }}
-            >
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-foreground/70 sm:mt-6 sm:text-base">
               {content.description}
             </p>
-            <div
-              className="reveal mt-7 flex flex-wrap gap-3 max-[420px]:flex-col sm:mt-8"
-              style={{ animationDelay: "240ms" }}
-            >
-              <Button
-                asChild
-                size="lg"
-                className="h-12 px-6 font-mono text-xs uppercase tracking-wider max-[420px]:w-full"
-              >
-                <Link to="/divisions">
-                  {content.primary_cta} <ArrowRight />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-12 border-foreground/30 bg-carbon/50 px-6 font-mono text-xs uppercase tracking-wider backdrop-blur hover:border-brand hover:bg-carbon/80 hover:text-brand max-[420px]:w-full"
-              >
-                <Link to="/contact" search={{ machine: undefined }}>
-                  {content.secondary_cta} <ArrowUpRight />
-                </Link>
-              </Button>
-            </div>
-          </div>
+          </header>
 
-          <dl
-            className="reveal grid grid-cols-3 border border-foreground/15 bg-carbon/40 lg:grid-cols-1 lg:bg-carbon/65 lg:backdrop-blur-md"
-            style={{ animationDelay: "320ms" }}
-          >
-            {stats.slice(0, 3).map((item) => (
-              <div
-                key={item.label}
-                className="min-w-0 border-r border-foreground/15 p-3 last:border-r-0 sm:p-5 lg:border-b lg:border-r-0 lg:last:border-b-0"
-              >
-                <dd className="font-display text-xl font-bold text-brand sm:text-3xl">
-                  {item.value}
-                </dd>
-                <dt className="mt-1 break-words font-mono text-[9px] uppercase leading-snug tracking-[0.06em] text-foreground/70 sm:tracking-[0.18em]">
-                  {item.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-9 grid gap-4 sm:mt-12 lg:grid-cols-2 lg:gap-6">
+            <HomeDivisionCard division="casting" />
+            <HomeDivisionCard division="robotics" />
+          </div>
         </div>
       </section>
 
@@ -159,10 +104,9 @@ function HomePage() {
               title="Investment Casting Machinery"
               description="Equipment for wax preparation and injection, ceramic shell building and foundry processing, engineered for repeatable production and dependable uptime."
               image={automationImages.castingMachine}
-              alt="Modtech automated IGT wax injection machine for investment casting"
+              alt="Molten metal investment casting process with ceramic castings"
               division="casting"
               linkLabel="View casting machines"
-              imageMode="product"
               points={[
                 "Wax injectors",
                 "Wax conditioning systems",
@@ -305,6 +249,63 @@ function HomePage() {
         </div>
       </section>
     </PageShell>
+  );
+}
+
+function HomeDivisionCard({ division }: { division: Mode }) {
+  const data = modeData[division];
+  const image = division === "casting" ? automationImages.casting : automationImages.roboticCellPhoto;
+  const code = division === "casting" ? "DIV.01" : "DIV.02";
+
+  return (
+    <Link
+      to="/machines"
+      search={{ division }}
+      className="reveal group relative min-h-[27rem] overflow-hidden rounded-3xl border border-foreground/15 bg-card shadow-deep transition duration-500 hover:-translate-y-1 hover:border-brand/55"
+    >
+      <img
+        src={image}
+        alt={data.label}
+        loading="eager"
+        className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-carbon via-carbon/65 to-carbon/10" />
+      <div className="absolute inset-0 bg-gradient-to-br from-carbon/35 via-transparent to-brand/10" />
+
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5 sm:p-6">
+        <span className="rounded-full border border-brand/40 bg-carbon/55 px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-brand backdrop-blur-md">
+          {code}
+        </span>
+        <span className="grid h-10 w-10 place-items-center rounded-full border border-foreground/25 bg-carbon/45 text-foreground backdrop-blur-md transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground">
+          <ArrowUpRight className="h-4 w-4 transition group-hover:rotate-12" />
+        </span>
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
+          {data.kicker}
+        </p>
+        <h2 className="mt-2 max-w-lg font-display text-3xl font-bold leading-[0.98] tracking-tight text-foreground sm:text-4xl lg:text-[2.7rem]">
+          {data.label}
+        </h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/75 sm:text-[15px]">
+          {data.description}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {data.features.slice(0, 3).map((feature) => (
+            <span
+              key={feature.title}
+              className="rounded-full border border-foreground/20 bg-carbon/45 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-foreground/80 backdrop-blur-md"
+            >
+              {feature.title}
+            </span>
+          ))}
+        </div>
+        <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand transition group-hover:gap-3">
+          Explore division <ArrowRight className="h-3.5 w-3.5" />
+        </span>
+      </div>
+    </Link>
   );
 }
 
