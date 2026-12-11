@@ -119,16 +119,8 @@ function DivisionsPage() {
                       title={backgroundVideo.title}
                       className="division-choice-media"
                       fallbackImageSrc={division.image}
-                      fallbackClassName={
-                        mode === "casting"
-                          ? "bg-[#edf2ee] bg-[radial-gradient(circle_at_50%_35%,rgba(49,208,165,0.22),transparent_55%)]"
-                          : ""
-                      }
-                      fallbackImageClassName={
-                        mode === "casting"
-                          ? "object-contain p-4 drop-shadow-[0_24px_28px_rgba(10,35,27,0.24)] sm:p-9"
-                          : "object-cover"
-                      }
+                      fallbackClassName="bg-carbon"
+                      fallbackImageClassName="object-cover scale-[1.04] blur-[0.5px]"
                       startAt={backgroundVideo.startAt}
                       // Full strength where the video is the subject; dimmed
                       // on desktop, where the headline sits on top of it.
