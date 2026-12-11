@@ -316,8 +316,10 @@ function DesktopDivisionMenu({
       </button>
 
       <div
-        className={`pointer-events-none invisible fixed inset-x-4 top-[var(--header-h)] z-50 max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain pt-3 opacity-0 transition duration-200 ${
-          isOpen ? "pointer-events-auto visible opacity-100" : ""
+        className={`fixed inset-x-4 top-[var(--header-h)] z-50 max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain pt-3 transition duration-200 ${
+          isOpen
+            ? "pointer-events-auto visible opacity-100"
+            : "pointer-events-none invisible opacity-0"
         }`}
       >
         <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-2xl border border-brand/20 bg-card/95 shadow-deep backdrop-blur-xl">
@@ -475,7 +477,8 @@ function MobileDivisionMenu({
           return (
             <div key={division.mode} className="mt-2 rounded-xl border border-border/70 bg-card/60 p-3">
               <Link
-                to={`/machines?division=${division.mode}`}
+                to="/machines"
+                search={{ division: division.mode }}
                 onClick={onNavigate}
                 className="flex items-center gap-3 text-sm font-bold text-foreground"
               >
