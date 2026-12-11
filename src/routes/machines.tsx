@@ -17,6 +17,8 @@ import {
   type ProductSection,
 } from "@/content/site-data";
 import { automationImages } from "@/content/automation-data";
+import { YouTubeBackground } from "@/components/youtube-background";
+import { divisionVideoPreconnect, divisionVideos } from "@/content/division-media";
 import { fetchPublishedMachines } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/machines")({
@@ -45,6 +47,7 @@ export const Route = createFileRoute("/machines")({
           "Wax injectors, shell-room systems, case handling, palletizing, pick-and-place and vision solutions.",
       },
     ],
+    links: divisionVideoPreconnect,
   }),
   component: MachinesRoute,
 });
@@ -103,6 +106,7 @@ function MachinesPage() {
   const divisionContent = modeData[division];
   const divisionImage =
     division === "casting" ? automationImages.castingMachine : automationImages.roboticCellPhoto;
+  const divisionVideo = divisionVideos[division];
   const divisionMachines = machines.filter((machine) => machineDivision(machine) === division);
   const sections = catalogueSections
     .filter((section) => section.division === division)
@@ -115,14 +119,18 @@ function MachinesPage() {
   return (
     <PageShell>
       <section className="catalogue-hero on-dark relative isolate flex flex-col overflow-hidden bg-carbon lg:min-h-[38rem] lg:items-center lg:justify-center lg:px-8 lg:py-20">
-        {/* Keep one clean product image behind the copy so embedded promotional
-            text from a video frame can never compete with the page heading. */}
+        {/* Show a clean machine image while the division video loads, then
+            reveal the video once playback is ready. */}
         <div className="relative z-0 aspect-video w-full overflow-hidden border-b border-white/10 lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:border-b-0">
-          <img
-            src={divisionImage}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full scale-[1.03] object-cover blur-[1px]"
+          <YouTubeBackground
+            key={division}
+            videoId={divisionVideo.videoId}
+            title={divisionVideo.title}
+            startAt={divisionVideo.startAt}
+            priority
+            fallbackImageSrc={divisionImage}
+            fallbackImageClassName="object-cover"
+            playingClassName="opacity-100"
           />
           {/* Dark overlays keep the copy readable while preserving the machine
               silhouette and detail in the background. */}
