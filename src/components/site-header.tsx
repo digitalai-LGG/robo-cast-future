@@ -273,6 +273,8 @@ function DesktopDivisionMenu({
   onNavigate: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [expandedDivision, setExpandedDivision] = useState<Mode | null>(null);
+  const [expandedItem, setExpandedItem] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -321,19 +323,84 @@ function DesktopDivisionMenu({
         <div className="overflow-hidden rounded-xl border border-brand/20 bg-card/95 p-2 shadow-deep backdrop-blur-xl">
           {DIVISION_MENU.map((division) => {
             const Icon = division.mode === "casting" ? Factory : Bot;
+            const isDivisionExpanded = expandedDivision === division.mode;
             return (
-              <Link
+              <div
                 key={division.mode}
-                to={`/machines?division=${division.mode}`}
-                onClick={closeMenu}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground transition hover:bg-brand/10 hover:text-brand"
+                className="rounded-lg border border-transparent transition data-[expanded=true]:border-brand/20 data-[expanded=true]:bg-brand/5"
+                data-expanded={isDivisionExpanded}
               >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-brand/25 bg-brand/10 text-brand">
-                  <Icon className="h-3.5 w-3.5" />
-                </span>
-                <span className="min-w-0 flex-1">{division.label}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand" />
-              </Link>
+                <button
+                  type="button"
+                  aria-expanded={isDivisionExpanded}
+                  onClick={() => {
+                    setExpandedDivision((current) =>
+                      current === division.mode ? null : division.mode,
+                    );
+                    setExpandedItem(null);
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-foreground transition hover:bg-brand/10 hover:text-brand"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-brand/25 bg-brand/10 text-brand">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">{division.label}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-brand transition ${isDivisionExpanded ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {isDivisionExpanded && (
+                  <div className="grid gap-1 border-t border-border/70 px-2 pb-2 pt-2">
+                    {division.items.map((item) => {
+                      const hasChildren = Boolean(item.children?.length);
+                      const itemKey = `${division.mode}:${item.label}`;
+                      const isItemExpanded = expandedItem === itemKey;
+                      return hasChildren ? (
+                        <div key={item.label}>
+                          <button
+                            type="button"
+                            aria-expanded={isItemExpanded}
+                            onClick={() =>
+                              setExpandedItem((current) =>
+                                current === itemKey ? null : itemKey,
+                              )
+                            }
+                            className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-xs text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                          >
+                            {item.label}
+                            <ChevronDown
+                              className={`h-3.5 w-3.5 transition ${isItemExpanded ? "rotate-180" : ""}`}
+                            />
+                          </button>
+                          {isItemExpanded && (
+                            <div className="ml-2 grid gap-0.5 border-l border-brand/25 pl-2">
+                              {item.children?.map((child) => (
+                                <Link
+                                  key={child.href}
+                                  to={child.href}
+                                  onClick={closeMenu}
+                                  className="rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                                >
+                                  {child.label}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <Link
+                          key={item.label}
+                          to={item.href}
+                          onClick={closeMenu}
+                          className="rounded-md px-2 py-2 text-xs text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                        >
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
