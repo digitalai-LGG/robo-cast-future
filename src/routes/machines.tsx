@@ -16,8 +16,7 @@ import {
   type Mode,
   type ProductSection,
 } from "@/content/site-data";
-import { YouTubeBackground } from "@/components/youtube-background";
-import { divisionVideoPreconnect, divisionVideos } from "@/content/division-media";
+import { automationImages } from "@/content/automation-data";
 import { fetchPublishedMachines } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/machines")({
@@ -46,7 +45,6 @@ export const Route = createFileRoute("/machines")({
           "Wax injectors, shell-room systems, case handling, palletizing, pick-and-place and vision solutions.",
       },
     ],
-    links: divisionVideoPreconnect,
   }),
   component: MachinesRoute,
 });
@@ -103,7 +101,8 @@ function MachinesPage() {
 
   const division = activeDivision ?? "casting";
   const divisionContent = modeData[division];
-  const divisionVideo = divisionVideos[division];
+  const divisionImage =
+    division === "casting" ? automationImages.castingMachine : automationImages.roboticCellPhoto;
   const divisionMachines = machines.filter((machine) => machineDivision(machine) === division);
   const sections = catalogueSections
     .filter((section) => section.division === division)
@@ -116,28 +115,20 @@ function MachinesPage() {
   return (
     <PageShell>
       <section className="catalogue-hero on-dark relative isolate flex flex-col overflow-hidden bg-carbon lg:min-h-[38rem] lg:items-center lg:justify-center lg:px-8 lg:py-20">
-        {/* The division's film leads the page as a 16:9 panel on phones, where
-            a full-bleed backdrop could only show a narrow centre crop of it,
-            and goes back behind the headline from lg up. */}
+        {/* Keep one clean product image behind the copy so embedded promotional
+            text from a video frame can never compete with the page heading. */}
         <div className="relative z-0 aspect-video w-full overflow-hidden border-b border-white/10 lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:border-b-0">
-          <YouTubeBackground
-            key={division}
-            videoId={divisionVideo.videoId}
-            title={divisionVideo.title}
-            startAt={divisionVideo.startAt}
-            priority
-            // No fallbackImageSrc: the clip's own poster frame is used, so it
-            // fills the hero and matches the first frame of the video. The
-            // division still is a cut-out that would letterbox into a panel.
-            fallbackImageClassName="object-cover"
-            playingClassName="opacity-100 lg:opacity-50"
+          <img
+            src={divisionImage}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full scale-[1.03] object-cover blur-[1px]"
           />
-          {/* Phones: a bottom fade that hands over to the copy below.
-              Desktop: dark on the left so the headline stays readable,
-              clearing to the right so the machine stays visible. */}
+          {/* Dark overlays keep the copy readable while preserving the machine
+              silhouette and detail in the background. */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon via-carbon/15 to-transparent lg:bg-gradient-to-r lg:from-carbon lg:via-carbon/70 lg:to-carbon/15" />
           <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-carbon via-carbon/20 to-carbon/45 lg:block" />
-          <div className="pointer-events-none absolute inset-0 bg-carbon/30" />
+          <div className="pointer-events-none absolute inset-0 bg-carbon/55 shadow-[inset_0_0_100px_rgba(0,0,0,0.65)]" />
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-10" />
         </div>
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-0 lg:py-0">
