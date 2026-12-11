@@ -71,7 +71,15 @@ function HomePage() {
         <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-copper/[0.08] blur-3xl" />
 
         <div className="mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pb-14 sm:pt-14 lg:pb-16 lg:pt-20">
-          <header className="reveal mx-auto max-w-4xl text-center" style={{ animationDelay: "80ms" }}>
+          <div className="grid gap-4 sm:gap-5 lg:grid-cols-2 lg:gap-6">
+            <HomeDivisionCard division="casting" />
+            <HomeDivisionCard division="robotics" />
+          </div>
+
+          <header
+            className="reveal mx-auto mt-12 max-w-4xl text-center sm:mt-16 lg:mt-20"
+            style={{ animationDelay: "80ms" }}
+          >
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-brand sm:text-xs">
               {content.eyebrow}
             </p>
@@ -84,10 +92,6 @@ function HomePage() {
             </p>
           </header>
 
-          <div className="mt-9 grid gap-4 sm:mt-12 lg:grid-cols-2 lg:gap-6">
-            <HomeDivisionCard division="casting" />
-            <HomeDivisionCard division="robotics" />
-          </div>
         </div>
       </section>
 
