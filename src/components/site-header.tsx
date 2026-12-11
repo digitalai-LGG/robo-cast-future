@@ -386,48 +386,31 @@ function DesktopDivisionMenu({
                   {division.items.map((item) => {
                     const hasChildren = Boolean(item.children?.length);
                     const itemKey = `${division.mode}:${item.label}`;
-                    const isExpanded = expandedItem === itemKey;
                     return (
                       <li key={item.label}>
                         {hasChildren ? (
-                          <>
-                            <button
-                              type="button"
-                              aria-expanded={isExpanded}
-                              aria-controls={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
-                              onClick={() =>
-                                setExpandedItem((current) => (current === itemKey ? null : itemKey))
-                              }
-                              className={`relative flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 ${
-                                isExpanded
-                                  ? "bg-brand/12 font-semibold text-brand"
-                                  : "text-muted-foreground hover:bg-brand/10 hover:text-brand"
-                              }`}
-                            >
+                          <details className="group rounded-lg">
+                            <summary className="relative flex w-full cursor-pointer select-none list-none items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs text-muted-foreground transition marker:hidden before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 hover:bg-brand/10 hover:text-brand [&::-webkit-details-marker]:hidden">
                               {item.label}
-                              <ChevronDown
-                                className={`h-3.5 w-3.5 shrink-0 transition ${isExpanded ? "rotate-180" : ""}`}
-                              />
-                            </button>
-                            {isExpanded && (
-                              <div
-                                id={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
-                                className="ml-3 mt-1 space-y-0.5 border-l border-brand/20 pl-3"
-                              >
-                                {item.children?.map((child) => (
-                                  <Link
-                                    key={child.label}
-                                    to={child.href}
-                                    onClick={closeMenu}
-                                    className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
-                                  >
-                                    {child.label}
-                                    <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
-                                  </Link>
-                                ))}
-                              </div>
-                            )}
-                          </>
+                              <ChevronDown className="h-3.5 w-3.5 shrink-0 transition group-open:rotate-180" />
+                            </summary>
+                            <div
+                              id={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
+                              className="ml-3 mt-1 space-y-0.5 border-l border-brand/20 pl-3"
+                            >
+                              {item.children?.map((child) => (
+                                <Link
+                                  key={child.label}
+                                  to={child.href}
+                                  onClick={closeMenu}
+                                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                                >
+                                  {child.label}
+                                  <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
+                                </Link>
+                              ))}
+                            </div>
+                          </details>
                         ) : (
                           <Link
                             to={item.href}
