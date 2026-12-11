@@ -388,6 +388,35 @@ function MachineDetail() {
         </div>
       </nav>
 
+      {division === "casting" && (
+        <div className="border-b border-border bg-background/92 px-5 sm:px-8">
+          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground sm:gap-2">
+            <span className="shrink-0 pr-2 text-brand">Process flow</span>
+            {catalogue
+              .filter((item) => machineDivision(item) === "casting")
+              .map((item, index) => {
+                const isCurrent = item.slug === m.slug;
+                return (
+                  <Link
+                    key={item.slug}
+                    to="/machines/$slug"
+                    params={{ slug: item.slug }}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 transition duration-300 ${
+                      isCurrent
+                        ? "border-brand/40 bg-brand/10 text-brand shadow-[0_0_24px_-12px_var(--brand)]"
+                        : "border-transparent hover:border-border hover:bg-card/60 hover:text-foreground"
+                    }`}
+                  >
+                    <span className="text-brand">{String(index + 1).padStart(2, "0")}</span>
+                    {item.title}
+                  </Link>
+                );
+              })}
+          </div>
+        </div>
+      )}
+
       <section className="relative overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16">
         <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 rounded-full bg-brand/[0.05] blur-3xl" />
         <div className="relative mx-auto flex max-w-7xl flex-col">
@@ -1003,7 +1032,7 @@ function SpecificationTableCard({
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 min-w-60 border-r border-border bg-inherit px-4 py-2.5 font-mono text-[9px] font-medium uppercase leading-snug tracking-[0.08em] text-muted-foreground transition duration-200"
+                    className="sticky left-0 z-10 min-w-60 border-r border-border bg-inherit px-4 py-1.5 font-mono text-[9px] font-medium uppercase leading-snug tracking-[0.08em] text-muted-foreground transition duration-200"
                   >
                     <span className="flex items-start gap-3">
                       <span className="mt-0.5 text-[8px] text-brand/70">
@@ -1015,7 +1044,7 @@ function SpecificationTableCard({
                   {row.values.map((value, valueIndex) => (
                     <td
                       key={`${row.label}-${specificationTable.columns[valueIndex]}`}
-                      className="border-r border-border/70 px-3 py-2.5 text-center text-xs font-medium leading-snug text-foreground/90 last:border-r-0"
+                      className="border-r border-border/70 px-3 py-1.5 text-center text-xs font-medium leading-snug text-foreground/90 last:border-r-0"
                     >
                       {value}
                     </td>
