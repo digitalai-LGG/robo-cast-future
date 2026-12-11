@@ -314,35 +314,28 @@ function DesktopDivisionMenu({
       </button>
 
       <div
-        className={`pointer-events-none invisible fixed inset-x-4 top-[var(--header-h)] z-50 max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain pt-3 opacity-0 transition duration-200 ${
+        className={`pointer-events-none invisible absolute left-1/2 top-full z-50 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-y-auto overscroll-contain pt-3 opacity-0 transition duration-200 ${
           isOpen ? "pointer-events-auto visible opacity-100" : ""
         }`}
       >
-        <div className="mx-auto w-full max-w-xs overflow-hidden rounded-xl border border-brand/20 bg-card/95 shadow-deep backdrop-blur-xl">
-          <div className="border-b border-border px-4 py-3">
-            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-brand">
-              Select a division
-            </p>
-          </div>
-          <div className="p-2">
-            {DIVISION_MENU.map((division) => {
-              const Icon = division.mode === "casting" ? Factory : Bot;
-              return (
-                <Link
-                  key={division.mode}
-                  to={`/machines?division=${division.mode}`}
-                  onClick={closeMenu}
-                  className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-foreground transition hover:bg-brand/10 hover:text-brand"
-                >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-brand/25 bg-brand/10 text-brand">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">{division.label}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
-                </Link>
-              );
-            })}
-          </div>
+        <div className="overflow-hidden rounded-xl border border-brand/20 bg-card/95 p-2 shadow-deep backdrop-blur-xl">
+          {DIVISION_MENU.map((division) => {
+            const Icon = division.mode === "casting" ? Factory : Bot;
+            return (
+              <Link
+                key={division.mode}
+                to={`/machines?division=${division.mode}`}
+                onClick={closeMenu}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground transition hover:bg-brand/10 hover:text-brand"
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-brand/25 bg-brand/10 text-brand">
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
+                <span className="min-w-0 flex-1">{division.label}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand" />
+              </Link>
+            );
+          })}
         </div>
       </div>
     </div>
