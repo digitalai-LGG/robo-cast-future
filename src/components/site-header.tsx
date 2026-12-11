@@ -62,7 +62,7 @@ const DIVISION_MENU: Array<{
         href: "/machines?division=casting#ceramic-injectors",
         children: [
           { label: "4-Pillar Ceramic Injector", href: "/machines/4-pillar-ceramic-injector" },
-          { label: "C-Frame Ceramic Core Injector", href: "/machines/c-frame-ceramic-core-injector" },
+          { label: "C-Frame Ceramic Core Injector", href: "/machines/c-frame-ceramic-injector" },
         ],
       },
       {
@@ -70,7 +70,7 @@ const DIVISION_MENU: Array<{
         href: "/machines?division=casting#shelling-solutions",
         children: [
           { label: "Vertical Sander", href: "/machines/vertical-sander" },
-          { label: "Fluidized Bed System", href: "/machines/fluidized-bed-system" },
+          { label: "Fluidized Bed System", href: "/machines/fluidized-bed" },
           { label: "Slurry Preparation Tank", href: "/machines/slurry-preparation-tank" },
           { label: "Automated Shelling Solution", href: "/machines/automated-shelling-solution" },
         ],
@@ -79,8 +79,8 @@ const DIVISION_MENU: Array<{
         label: "Fettling & post-cast",
         href: "/machines?division=casting#fettling-equipment",
         children: [
-          { label: "Cut-off Machine", href: "/machines/cut-off-machine" },
-          { label: "Shell Knock-off Machine", href: "/machines/shell-knock-off-machine" },
+          { label: "Cut-off Machine", href: "/machines/cut-off" },
+          { label: "Shell Knock-off Machine", href: "/machines/shell-knock-off" },
         ],
       },
     ],
@@ -449,11 +449,16 @@ function MobileDivisionMenu({
   active: boolean;
   onNavigate: () => void;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   const [expandedItem, setExpandedItem] = useState<string | null>(null);
 
   return (
-    <details className="group rounded-xl border border-border/70 bg-background/35">
-      <summary
+    <div className="rounded-xl border border-border/70 bg-background/35">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls="mobile-division-options"
+        onClick={() => setIsOpen((current) => !current)}
         className={`flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-4 py-2.5 font-display text-[15px] transition marker:hidden ${
           active ? "font-semibold text-brand" : "font-medium text-foreground/85"
         }`}
@@ -462,9 +467,9 @@ function MobileDivisionMenu({
           <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
           Divisions
         </span>
-        <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
-      </summary>
-      <div className="border-t border-border px-3 pb-3 pt-2">
+        <ChevronDown className={`h-4 w-4 transition ${isOpen ? "rotate-180" : ""}`} />
+      </button>
+      {isOpen && <div id="mobile-division-options" className="border-t border-border px-3 pb-3 pt-2">
         <Link
           to="/divisions"
           onClick={onNavigate}
@@ -476,15 +481,15 @@ function MobileDivisionMenu({
           const Icon = division.mode === "casting" ? Factory : Bot;
           return (
             <div key={division.mode} className="mt-2 rounded-xl border border-border/70 bg-card/60 p-3">
-              <a
-                href={`/machines?division=${division.mode}`}
+              <Link
+                to={`/machines?division=${division.mode}`}
                 onClick={onNavigate}
                 className="flex items-center gap-3 text-sm font-bold text-foreground"
               >
                 <Icon className="h-4 w-4 text-brand" />
                 {division.label}
                 <ArrowRight className="ml-auto h-3.5 w-3.5 text-brand" />
-              </a>
+              </Link>
               <div className="mt-2 grid gap-1 border-t border-border/70 pt-2">
                 {division.items.map((item) => {
                   const hasChildren = Boolean(item.children?.length);
@@ -512,37 +517,37 @@ function MobileDivisionMenu({
                       {isExpanded && (
                         <div className="ml-3 grid gap-1 border-l border-brand/25 pl-3">
                           {item.children?.map((child) => (
-                            <a
+                            <Link
                               key={child.label}
-                              href={child.href}
+                              to={child.href}
                               onClick={onNavigate}
                               className="flex items-center justify-between rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
                             >
                               {child.label}
                               <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
-                            </a>
+                            </Link>
                           ))}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <a
+                    <Link
                       key={item.label}
-                      href={item.href}
+                      to={item.href}
                       onClick={onNavigate}
                       className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
                     >
                       {item.label}
                       <ArrowRight className="h-3 w-3 shrink-0 opacity-50" />
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
             </div>
           );
         })}
-      </div>
-    </details>
+      </div>}
+    </div>
   );
 }
 
