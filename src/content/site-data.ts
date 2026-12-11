@@ -14,6 +14,7 @@ const castingGalleryImage = (machine: string, filename: string) =>
 
 const castingProductImages = {
   fourPillarWax: castingProductImage("4-pillar-wax-injector.png"),
+  fourPillarSolubleWax: castingProductImage("4-pillar-soluble-wax-injector.png"),
   cFrameWax: castingProductImage("c-frame-wax-injector.jpg"),
   automodeWax: castingProductImage("automode-wax-injector.png"),
   igtWax: castingProductImage("igt-wax-injector.png"),
@@ -320,7 +321,7 @@ const castingMachines: Machine[] = [
     code: "WI.01S",
     slug: "4-pillar-soluble-wax-injector",
     title: "4-Pillar Soluble Wax Injector",
-    image: castingProductImages.fourPillarWax,
+    image: castingProductImages.fourPillarSolubleWax,
     category: "casting",
     group: "wax-injector",
     tagline: "4-pillar soluble-wax injection from 12T to 100T.",
