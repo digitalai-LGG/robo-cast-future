@@ -316,7 +316,7 @@ function DesktopDivisionMenu({
       </button>
 
       <div
-        className={`pointer-events-none invisible absolute left-1/2 top-full z-50 max-h-[calc(100dvh-7.5rem)] w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto overscroll-contain pt-3 opacity-0 transition duration-200 ${
+        className={`pointer-events-none invisible fixed inset-x-4 top-[var(--header-h)] z-50 max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain pt-3 opacity-0 transition duration-200 ${
           isOpen ? "pointer-events-auto visible opacity-100" : ""
         }`}
       >
