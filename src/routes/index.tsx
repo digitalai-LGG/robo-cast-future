@@ -261,48 +261,38 @@ function HomeDivisionCard({ division }: { division: Mode }) {
     <Link
       to="/machines"
       search={{ division }}
-      className="reveal group relative min-h-[27rem] overflow-hidden rounded-3xl border border-foreground/15 bg-card shadow-deep transition duration-500 hover:-translate-y-1 hover:border-brand/55"
+      className="reveal group overflow-hidden rounded-2xl border border-foreground/15 bg-card shadow-deep transition duration-300 hover:-translate-y-1 hover:border-brand/55"
     >
-      <img
-        src={image}
-        alt={data.label}
-        loading="eager"
-        className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-carbon via-carbon/65 to-carbon/10" />
-      <div className="absolute inset-0 bg-gradient-to-br from-carbon/35 via-transparent to-brand/10" />
-
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5 sm:p-6">
-        <span className="rounded-full border border-brand/40 bg-carbon/55 px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-brand backdrop-blur-md">
-          {code}
-        </span>
-        <span className="grid h-10 w-10 place-items-center rounded-full border border-foreground/25 bg-carbon/45 text-foreground backdrop-blur-md transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground">
-          <ArrowUpRight className="h-4 w-4 transition group-hover:rotate-12" />
-        </span>
+      <div className="relative h-36 overflow-hidden sm:h-44">
+        <img
+          src={image}
+          alt={data.label}
+          loading="eager"
+          className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.045]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-carbon/80 via-carbon/20 to-transparent" />
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+          <span className="rounded-full border border-brand/40 bg-carbon/70 px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-brand">
+            {code}
+          </span>
+          <span className="grid h-8 w-8 place-items-center rounded-full border border-foreground/25 bg-carbon/60 text-foreground transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground">
+            <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:rotate-12" />
+          </span>
+        </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
+      <div className="p-4 sm:p-5">
+        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-brand">
           {data.kicker}
         </p>
-        <h2 className="mt-2 max-w-lg font-display text-3xl font-bold leading-[0.98] tracking-tight text-foreground sm:text-4xl lg:text-[2.7rem]">
+        <h2 className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
           {data.label}
         </h2>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/75 sm:text-[15px]">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
           {data.description}
         </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {data.features.slice(0, 3).map((feature) => (
-            <span
-              key={feature.title}
-              className="rounded-full border border-foreground/20 bg-carbon/45 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-foreground/80 backdrop-blur-md"
-            >
-              {feature.title}
-            </span>
-          ))}
-        </div>
-        <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand transition group-hover:gap-3">
-          Explore division <ArrowRight className="h-3.5 w-3.5" />
+        <span className="mt-3 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand transition group-hover:gap-3">
+          Select division <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </div>
     </Link>
