@@ -273,7 +273,6 @@ function DesktopDivisionMenu({
   onNavigate: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [expandedItem, setExpandedItem] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -293,7 +292,6 @@ function DesktopDivisionMenu({
 
   const closeMenu = () => {
     setIsOpen(false);
-    setExpandedItem(null);
     onNavigate();
   };
 
@@ -320,119 +318,28 @@ function DesktopDivisionMenu({
           isOpen ? "pointer-events-auto visible opacity-100" : ""
         }`}
       >
-        <div className="overflow-hidden rounded-2xl border border-brand/20 bg-card/95 shadow-deep backdrop-blur-xl">
-          <div className="grid lg:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="border-b border-border bg-carbon/60 p-5 lg:border-b-0 lg:border-r lg:p-6">
-              <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-brand">
-                Explore Modtech
-              </p>
-              <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-foreground">
-                Two divisions.
-                <span className="block text-gradient-brand">One engineering team.</span>
-              </h2>
-              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                Choose a process family to open its machines, systems and capabilities.
-              </p>
-              <Link
-                to="/divisions"
-                onClick={closeMenu}
-                className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-brand transition hover:gap-3"
-              >
-                View all divisions <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
+        <div className="mx-auto w-full max-w-xs overflow-hidden rounded-xl border border-brand/20 bg-card/95 shadow-deep backdrop-blur-xl">
+          <div className="border-b border-border px-4 py-3">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-brand">
+              Select a division
+            </p>
+          </div>
+          <div className="p-2">
             {DIVISION_MENU.map((division) => {
               const Icon = division.mode === "casting" ? Factory : Bot;
               return (
-                <div
+                <Link
                   key={division.mode}
-                  className="border-b border-border p-5 last:border-b-0 lg:border-b-0 lg:p-6"
+                  to={`/machines?division=${division.mode}`}
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-foreground transition hover:bg-brand/10 hover:text-brand"
                 >
-                  <a
-                    href={`/machines?division=${division.mode}`}
-                    onClick={closeMenu}
-                    className="group/division flex items-start gap-3 rounded-xl p-1 transition hover:bg-secondary/45"
-                  >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-brand/25 bg-brand/10 text-brand">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-brand">
-                        {division.code}
-                      </span>
-                      <span className="mt-1 block font-display text-lg font-bold text-foreground">
-                        {division.label}
-                      </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                        {division.description}
-                      </span>
-                    </span>
-                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-brand opacity-0 transition group-hover/division:translate-x-1 group-hover/division:opacity-100" />
-                  </a>
-                  <ul className="relative mt-4 space-y-1 border-l border-brand/30 pl-4 pt-1 before:absolute before:-left-px before:top-0 before:h-full before:w-px before:bg-gradient-to-b before:from-brand before:via-brand/30 before:to-transparent">
-                    {division.items.map((item) => {
-                      const hasChildren = Boolean(item.children?.length);
-                      const itemKey = `${division.mode}:${item.label}`;
-                      const isExpanded = expandedItem === itemKey;
-                      return (
-                        <li key={item.label}>
-                          {hasChildren ? (
-                            <>
-                              <button
-                                type="button"
-                                aria-expanded={isExpanded}
-                                aria-controls={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
-                                onClick={() =>
-                                  setExpandedItem((current) => (current === itemKey ? null : itemKey))
-                                }
-                                className={`relative flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 ${
-                                  isExpanded
-                                    ? "bg-brand/12 font-semibold text-brand"
-                                    : "text-muted-foreground hover:bg-brand/10 hover:text-brand"
-                                }`}
-                              >
-                                {item.label}
-                                <ChevronDown
-                                  className={`h-3.5 w-3.5 shrink-0 transition ${
-                                    isExpanded ? "rotate-180" : ""
-                                  }`}
-                                />
-                              </button>
-                              {isExpanded && (
-                                <div
-                                  id={`${itemKey.replace(/[^a-z0-9]+/gi, "-")}-options`}
-                                  className="ml-3 mt-1 space-y-0.5 border-l border-brand/20 pl-3"
-                                >
-                                  {item.children?.map((child) => (
-                                    <a
-                                      key={child.label}
-                                      href={child.href}
-                                      onClick={closeMenu}
-                                      className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
-                                    >
-                                      {child.label}
-                                      <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
-                                    </a>
-                                  ))}
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            <a
-                              href={item.href}
-                              onClick={closeMenu}
-                              className="relative flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-muted-foreground transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 hover:bg-brand/10 hover:text-brand"
-                            >
-                              {item.label}
-                              <ArrowRight className="h-3 w-3 shrink-0 opacity-50" />
-                            </a>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-brand/25 bg-brand/10 text-brand">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">{division.label}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+                </Link>
               );
             })}
           </div>
