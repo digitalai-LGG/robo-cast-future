@@ -71,7 +71,7 @@ function HomePage() {
         <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-copper/[0.08] blur-3xl" />
 
         <div className="mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pb-14 sm:pt-14 lg:pb-16 lg:pt-20">
-          <div className="grid gap-4 sm:gap-5 lg:grid-cols-2 lg:gap-6">
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-2 lg:gap-7">
             <HomeDivisionCard division="casting" />
             <HomeDivisionCard division="robotics" />
           </div>
@@ -265,9 +265,9 @@ function HomeDivisionCard({ division }: { division: Mode }) {
     <Link
       to="/machines"
       search={{ division }}
-      className="reveal group overflow-hidden rounded-2xl border border-foreground/15 bg-card shadow-deep transition duration-300 hover:-translate-y-1 hover:border-brand/55"
+      className="reveal group overflow-hidden rounded-3xl border border-foreground/15 bg-card shadow-deep transition duration-300 hover:-translate-y-1 hover:border-brand/55"
     >
-      <div className="relative h-36 overflow-hidden sm:h-44">
+      <div className="relative h-48 overflow-hidden sm:h-56 lg:h-64">
         <img
           src={image}
           alt={data.label}
@@ -275,27 +275,27 @@ function HomeDivisionCard({ division }: { division: Mode }) {
           className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.045]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-carbon/80 via-carbon/20 to-transparent" />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-          <span className="rounded-full border border-brand/40 bg-carbon/70 px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-brand">
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
+          <span className="rounded-full border border-brand/40 bg-carbon/70 px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-brand">
             {code}
           </span>
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-foreground/25 bg-carbon/60 text-foreground transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground">
-            <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:rotate-12" />
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-foreground/25 bg-carbon/60 text-foreground transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground sm:h-10 sm:w-10">
+            <ArrowUpRight className="h-4 w-4 transition group-hover:rotate-12" />
           </span>
         </div>
       </div>
 
-      <div className="p-4 sm:p-5">
-        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.22em] text-brand">
+      <div className="p-5 sm:p-6 lg:p-7">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
           {data.kicker}
         </p>
-        <h2 className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+        <h2 className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
           {data.label}
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {data.description}
         </p>
-        <span className="mt-3 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand transition group-hover:gap-3">
+        <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand transition group-hover:gap-3">
           Select division <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </div>
