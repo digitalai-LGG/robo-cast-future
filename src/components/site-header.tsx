@@ -348,10 +348,19 @@ function DesktopDivisionMenu({
                 key={division.mode}
                 className="border-b border-border p-5 last:border-b-0 lg:border-b-0 lg:p-6"
               >
-                <Link
-                  to={`/machines?division=${division.mode}`}
-                  onClick={closeMenu}
-                  className="group/division flex items-start gap-3 rounded-xl p-1 transition hover:bg-secondary/45"
+                <button
+                  type="button"
+                  aria-expanded={expandedItem === `${division.mode}:${division.items[0]?.label}`}
+                  onClick={() => {
+                    const firstItem = division.items[0];
+                    if (firstItem) {
+                      const firstItemKey = `${division.mode}:${firstItem.label}`;
+                      setExpandedItem((current) =>
+                        current === firstItemKey ? null : firstItemKey,
+                      );
+                    }
+                  }}
+                  className="group/division flex w-full cursor-pointer select-none items-start gap-3 rounded-xl p-1 text-left transition hover:bg-secondary/45"
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-brand/25 bg-brand/10 text-brand">
                     <Icon className="h-5 w-5" />
@@ -367,8 +376,12 @@ function DesktopDivisionMenu({
                       {division.description}
                     </span>
                   </span>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-brand opacity-0 transition group-hover/division:translate-x-1 group-hover/division:opacity-100" />
-                </Link>
+                  <ChevronDown
+                    className={`mt-1 h-4 w-4 shrink-0 text-brand transition group-hover/division:translate-y-0.5 ${
+                      expandedItem === `${division.mode}:${division.items[0]?.label}` ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
                 <ul className="relative mt-4 space-y-1 border-l border-brand/30 pl-4 pt-1 before:absolute before:-left-px before:top-0 before:h-full before:w-px before:bg-gradient-to-b before:from-brand before:via-brand/30 before:to-transparent">
                   {division.items.map((item) => {
                     const hasChildren = Boolean(item.children?.length);
