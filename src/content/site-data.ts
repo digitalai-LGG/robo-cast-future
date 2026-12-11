@@ -1438,6 +1438,51 @@ export const functionalities: Machine[] = [...castingMachines, ...automationMach
 export const machineDivision = (machine: Machine): Mode =>
   machine.category === "casting" ? "casting" : "robotics";
 
+// Casting process flow, in the same order and grouping as the Investment Casting menu.
+export const castingProcessFlow: { label: string; hash: ProductSection; slugs: string[] }[] = [
+  {
+    label: "Wax injectors & soluble wax",
+    hash: "wax-injection-machines",
+    slugs: [
+      "4-pillar-wax-injector",
+      "4-pillar-soluble-wax-injector",
+      "c-frame-wax-injector",
+      "c-frame-soluble-wax-injector",
+      "automode-wax-injector",
+    ],
+  },
+  {
+    label: "Wax preparation & conditioning",
+    hash: "wax-processing-conditioning",
+    slugs: [
+      "wax-extruder-standard",
+      "wax-extruder-heavy-duty",
+      "wax-melting-tank",
+      "wax-conditioning-tank",
+    ],
+  },
+  {
+    label: "Ceramic injectors",
+    hash: "ceramic-injectors",
+    slugs: ["4-pillar-ceramic-injector", "c-frame-ceramic-injector"],
+  },
+  {
+    label: "Robotic shelling line",
+    hash: "shelling-solutions",
+    slugs: [
+      "vertical-sander",
+      "fluidized-bed",
+      "slurry-preparation-tank",
+      "automated-shelling-solution",
+    ],
+  },
+  {
+    label: "Fettling & post-cast",
+    hash: "fettling-equipment",
+    slugs: ["cut-off", "shell-knock-off"],
+  },
+];
+
 export const processSteps = [
   {
     code: "01",

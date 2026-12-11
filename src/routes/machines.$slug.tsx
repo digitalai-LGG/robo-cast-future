@@ -28,6 +28,7 @@ import { MachineMediaFallback } from "@/components/machine-media-fallback";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import type { MachineSpecificationTable } from "@/content/official-machine-specifications";
 import {
+  castingProcessFlow,
   categoryMeta,
   machineDivision,
   machineSection,
@@ -389,30 +390,48 @@ function MachineDetail() {
       </nav>
 
       {division === "casting" && (
-        <div className="border-b border-border bg-background/92 px-5 sm:px-8">
-          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground sm:gap-2">
-            <span className="shrink-0 pr-2 text-brand">Process flow</span>
-            {catalogue
-              .filter((item) => machineDivision(item) === "casting")
-              .map((item, index) => {
-                const isCurrent = item.slug === m.slug;
-                return (
-                  <Link
-                    key={item.slug}
-                    to="/machines/$slug"
-                    params={{ slug: item.slug }}
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 transition duration-300 ${
-                      isCurrent
-                        ? "border-brand/40 bg-brand/10 text-brand shadow-[0_0_24px_-12px_var(--brand)]"
-                        : "border-transparent hover:border-border hover:bg-card/60 hover:text-foreground"
-                    }`}
-                  >
-                    <span className="text-brand">{String(index + 1).padStart(2, "0")}</span>
-                    {item.title}
-                  </Link>
-                );
-              })}
+        <div className="border-b border-border bg-background/92 px-5 py-5 sm:px-8">
+          <div className="mx-auto max-w-7xl space-y-3">
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-brand">
+              Investment casting process flow
+            </p>
+            {castingProcessFlow.map((step, stepIndex) => {
+              const stepMachines = step.slugs
+                .map((slug) => catalogue.find((item) => item.slug === slug))
+                .filter((item): item is (typeof catalogue)[number] => Boolean(item));
+              if (stepMachines.length === 0) return null;
+              return (
+                <div
+                  key={step.hash}
+                  className="flex flex-col gap-2 rounded-xl border border-border bg-card/50 p-3 sm:flex-row sm:items-center sm:gap-4"
+                >
+                  <div className="flex shrink-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-foreground/85 sm:w-64">
+                    <span className="text-brand">{String(stepIndex + 1).padStart(2, "0")}</span>
+                    {step.label}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {stepMachines.map((item) => {
+                      const isCurrent = item.slug === m.slug;
+                      return (
+                        <Link
+                          key={item.slug}
+                          to="/machines/$slug"
+                          params={{ slug: item.slug }}
+                          aria-current={isCurrent ? "page" : undefined}
+                          className={`inline-flex items-center rounded-full border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition duration-300 ${
+                            isCurrent
+                              ? "border-brand/40 bg-brand/10 text-brand shadow-[0_0_24px_-12px_var(--brand)]"
+                              : "border-border text-muted-foreground hover:border-brand/40 hover:text-foreground"
+                          }`}
+                        >
+                          {item.title}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
