@@ -385,7 +385,7 @@ function DesktopDivisionMenu({
                               onClick={() =>
                                 setExpandedItem((current) => (current === itemKey ? null : itemKey))
                               }
-                              className={`relative flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 ${
+                              className={`relative flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 ${
                                 isExpanded
                                   ? "bg-brand/12 font-semibold text-brand"
                                   : "text-muted-foreground hover:bg-brand/10 hover:text-brand"
@@ -406,7 +406,7 @@ function DesktopDivisionMenu({
                                     key={child.label}
                                     to={child.href}
                                     onClick={closeMenu}
-                                    className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
+                                    className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] text-muted-foreground transition hover:bg-brand/10 hover:text-brand"
                                   >
                                     {child.label}
                                     <ArrowRight className="h-3 w-3 shrink-0 opacity-60" />
@@ -419,7 +419,7 @@ function DesktopDivisionMenu({
                           <Link
                             to={item.href}
                             onClick={closeMenu}
-                            className="relative flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-muted-foreground transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 hover:bg-brand/10 hover:text-brand"
+                            className="relative flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-muted-foreground transition before:absolute before:-left-[1.05rem] before:top-1/2 before:h-px before:w-3 before:bg-brand/35 hover:bg-brand/10 hover:text-brand"
                           >
                             {item.label}
                             <ArrowRight className="h-3 w-3 shrink-0 opacity-50" />
