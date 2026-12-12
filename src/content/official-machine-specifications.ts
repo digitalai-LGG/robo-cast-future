@@ -281,7 +281,7 @@ export const officialMachineSpecifications: Record<string, MachineSpecificationT
       referenceNote,
     ),
   ],
-  "igt-wax-injector": [
+  "igt-4-pillar-wax-injector": [
     table(
       "4-pillar IGT wax models",
       ["IGT-Mod-100T-4P", "IGT-Mod-200T-4P", "IGT-Mod-300T-4P"],
@@ -327,6 +327,8 @@ export const officialMachineSpecifications: Record<string, MachineSpecificationT
       "https://www.modtechworld.com/product-detail.php?id=16",
       referenceNote,
     ),
+  ],
+  "igt-c-frame-wax-injector": [
     table(
       "C-frame IGT wax models",
       ["IGT-Mod-50T-CF", "IGT-Mod-100T-CF"],

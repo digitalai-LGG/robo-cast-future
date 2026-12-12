@@ -937,6 +937,86 @@ function MachineDetail() {
   );
 }
 
+const SPEC_CATEGORY_ORDER = [
+  "Clamping & platen",
+  "Injection",
+  "Control & electrical",
+  "Utilities",
+  "Dimensions & weight",
+  "Options & accessories",
+  "Other specifications",
+] as const;
+
+type SpecRow = MachineSpecificationTable["rows"][number];
+type SpecDisplayItem =
+  { type: "heading"; category: string } | { type: "row"; row: SpecRow; rowIndex: number };
+
+function specCategoryFor(label: string): string {
+  const text = label.toLowerCase();
+  if (/optional|option|second|jib|shuttle|accessor/.test(text)) return "Options & accessories";
+  if (/size|weight|dimension/.test(text)) return "Dimensions & weight";
+  if (/control|electric|voltage|hmi|plc|display|touch/.test(text)) return "Control & electrical";
+  if (/\bair\b|water|cfm|lpm|heating|utilit|power|kva/.test(text)) return "Utilities";
+  if (/clamp|daylight|clearance|pillar|platen/.test(text)) return "Clamping & platen";
+  if (/shot|tank|nozzle|pressure|injection|ejector|capacity|rate/.test(text)) return "Injection";
+  return "Other specifications";
+}
+
+// Groups spec rows under professional category headings, keeping the source order inside each group.
+function groupSpecRows(rows: SpecRow[]): SpecDisplayItem[] {
+  const items: SpecDisplayItem[] = [];
+  SPEC_CATEGORY_ORDER.forEach((category) => {
+    const matching = rows
+      .map((row, rowIndex) => ({ row, rowIndex }))
+      .filter(({ row }) => specCategoryFor(row.label) === category);
+    if (matching.length === 0) return;
+    items.push({ type: "heading", category });
+    matching.forEach(({ row, rowIndex }) => items.push({ type: "row", row, rowIndex }));
+  });
+  return items;
+}
+
+function SpecMobileRow({
+  row,
+  rowIndex,
+  columns,
+}: {
+  row: SpecRow;
+  rowIndex: number;
+  columns: string[];
+}) {
+  return (
+    <section
+      key={row.label}
+      className={`px-4 py-3 ${rowIndex % 2 === 1 ? "bg-secondary/[0.12]" : "bg-card"}`}
+    >
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border border-brand/20 bg-brand/10 font-mono text-[8px] font-semibold text-brand">
+          {String(rowIndex + 1).padStart(2, "0")}
+        </span>
+        <h4 className="font-mono text-[9px] font-semibold uppercase leading-relaxed tracking-[0.11em] text-foreground/80">
+          {row.label}
+        </h4>
+      </div>
+      <dl className="mt-2 grid grid-cols-2 gap-2">
+        {row.values.map((value, valueIndex) => (
+          <div
+            key={`${row.label}-${columns[valueIndex]}`}
+            className="min-w-0 rounded-lg border border-border bg-background/35 px-3 py-2"
+          >
+            <dt className="truncate font-mono text-[7px] uppercase tracking-[0.1em] text-brand">
+              {columns[valueIndex]}
+            </dt>
+            <dd className="mt-1 break-words text-[11px] font-semibold leading-snug text-foreground/90">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function SpecificationTableCard({
   specificationTable,
   index,
@@ -1042,7 +1122,21 @@ function SpecificationTableCard({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {specificationTable.rows.map((row, rowIndex) => {
+            {groupSpecRows(specificationTable.rows).map((item) => {
+              if (item.type === "heading") {
+                return (
+                  <tr key={`heading-${item.category}`} className="bg-brand/[0.06]">
+                    <th
+                      scope="colgroup"
+                      colSpan={specificationTable.columns.length + 1}
+                      className="px-4 py-2 text-left font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-brand"
+                    >
+                      {item.category}
+                    </th>
+                  </tr>
+                );
+              }
+              const { row, rowIndex } = item;
               const rowBackground = rowIndex % 2 === 1 ? "bg-secondary/[0.13]" : "bg-card";
               return (
                 <tr
@@ -1051,7 +1145,7 @@ function SpecificationTableCard({
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 min-w-60 border-r border-border bg-inherit px-4 py-1.5 font-mono text-[9px] font-medium uppercase leading-snug tracking-[0.08em] text-muted-foreground transition duration-200"
+                    className="sticky left-0 z-10 min-w-60 border-r border-border bg-inherit px-4 py-1.5 font-mono text-[11px] font-bold uppercase leading-snug tracking-[0.08em] text-foreground transition duration-200"
                   >
                     <span className="flex items-start gap-3">
                       <span className="mt-0.5 text-[8px] text-brand/70">
@@ -1076,36 +1170,23 @@ function SpecificationTableCard({
       </div>
 
       <div className="divide-y divide-border md:hidden">
-        {specificationTable.rows.map((row, rowIndex) => (
-          <section
-            key={row.label}
-            className={`px-4 py-3 ${rowIndex % 2 === 1 ? "bg-secondary/[0.12]" : "bg-card"}`}
-          >
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border border-brand/20 bg-brand/10 font-mono text-[8px] font-semibold text-brand">
-                {String(rowIndex + 1).padStart(2, "0")}
-              </span>
-              <h4 className="font-mono text-[9px] font-semibold uppercase leading-relaxed tracking-[0.11em] text-foreground/80">
-                {row.label}
-              </h4>
+        {groupSpecRows(specificationTable.rows).map((item) =>
+          item.type === "heading" ? (
+            <div
+              key={`heading-${item.category}`}
+              className="bg-brand/[0.06] px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-brand"
+            >
+              {item.category}
             </div>
-            <dl className="mt-2 grid grid-cols-2 gap-2">
-              {row.values.map((value, valueIndex) => (
-                <div
-                  key={`${row.label}-${specificationTable.columns[valueIndex]}`}
-                  className="min-w-0 rounded-lg border border-border bg-background/35 px-3 py-2"
-                >
-                  <dt className="truncate font-mono text-[7px] uppercase tracking-[0.1em] text-brand">
-                    {specificationTable.columns[valueIndex]}
-                  </dt>
-                  <dd className="mt-1 break-words text-[11px] font-semibold leading-snug text-foreground/90">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
+          ) : (
+            <SpecMobileRow
+              key={item.row.label}
+              row={item.row}
+              rowIndex={item.rowIndex}
+              columns={specificationTable.columns}
+            />
+          ),
+        )}
       </div>
 
       {specificationTable.note && (

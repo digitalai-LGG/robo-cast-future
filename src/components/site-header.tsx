@@ -41,10 +41,13 @@ const DIVISION_MENU: Array<{
         href: "/machines?division=casting#wax-injection-machines",
         children: [
           { label: "4-Pillar Wax Injector", href: "/machines/4-pillar-wax-injector" },
-          { label: "4-Pillar Soluble Wax Injector", href: "/machines/4-pillar-soluble-wax-injector" },
           { label: "C-Frame Wax Injector", href: "/machines/c-frame-wax-injector" },
+          { label: "4-Pillar Soluble Wax Injector", href: "/machines/4-pillar-soluble-wax-injector" },
           { label: "C-Frame Soluble Wax Injector", href: "/machines/c-frame-soluble-wax-injector" },
           { label: "Automode Wax Injector", href: "/machines/automode-wax-injector" },
+          { label: "Manual Wax Injection Machine", href: "/machines/manual-wax-injection-machine" },
+          { label: "4-Pillar IGT Wax Injector", href: "/machines/igt-4-pillar-wax-injector" },
+          { label: "C-Frame IGT Wax Injector", href: "/machines/igt-c-frame-wax-injector" },
         ],
       },
       {
@@ -66,6 +69,14 @@ const DIVISION_MENU: Array<{
         ],
       },
       {
+        label: "Wax Automation Shell",
+        href: "/machines?division=casting#wax-room-automation",
+        children: [
+          { label: "KAWAS — Robotic Wax Assembly Cell", href: "/machines/kawas" },
+          { label: "Wax Injection Cell", href: "/machines/wax-injection-cell" },
+        ],
+      },
+      {
         label: "Robotic shelling line",
         href: "/machines?division=casting#shelling-solutions",
         children: [
@@ -73,6 +84,9 @@ const DIVISION_MENU: Array<{
           { label: "Fluidized Bed System", href: "/machines/fluidized-bed" },
           { label: "Slurry Preparation Tank", href: "/machines/slurry-preparation-tank" },
           { label: "Automated Shelling Solution", href: "/machines/automated-shelling-solution" },
+          { label: "High Shear Mixer", href: "/machines/high-shear-mixer" },
+          { label: "Wash, Rinse & Pre-Wet Tanks", href: "/machines/wash-rinse-prewet-tanks" },
+          { label: "KAWAS 2 — Wax Pattern Welding Cell", href: "/machines/kawas-2" },
         ],
       },
       {
