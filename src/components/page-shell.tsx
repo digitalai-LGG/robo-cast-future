@@ -220,6 +220,33 @@ function SiteFooter() {
           <p className="mt-2 max-w-md text-xs leading-relaxed text-muted-foreground sm:mt-3 sm:text-[13px]">
             {content.company_tagline}
           </p>
+          <div className="mt-5" aria-label="Modtech memberships and affiliations">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-brand">
+              Modtech member of
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <img
+                src="/partners/member-f1.png"
+                alt="Investment Casting Institute"
+                className="h-12 w-16 rounded-md bg-white object-contain p-1"
+              />
+              <img
+                src="/partners/member-f2.png"
+                alt="EICF"
+                className="h-12 w-16 rounded-md bg-white object-contain p-1"
+              />
+              <img
+                src="/partners/ifex.jpeg"
+                alt="IFEX"
+                className="h-12 w-16 rounded-md bg-white object-contain p-1"
+              />
+              <img
+                src="/partners/institute-indian-foundrymen.jpeg"
+                alt="The Institute of Indian Foundrymen"
+                className="h-12 w-28 rounded-md bg-white object-contain p-1"
+              />
+            </div>
+          </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {socials.map((s) => (
               <a

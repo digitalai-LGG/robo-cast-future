@@ -80,12 +80,12 @@ function HomePage() {
             className="reveal mx-auto mt-10 max-w-6xl text-center sm:mt-12 lg:mt-14"
             style={{ animationDelay: "80ms" }}
           >
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-brand sm:text-xs">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.28em] text-brand sm:text-sm">
               {content.eyebrow}
             </p>
-            <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,4.8rem)] font-bold leading-[0.9] tracking-[-0.05em]">
+            <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,4.8rem)] font-bold leading-[0.98] tracking-[-0.05em]">
               {heroTitle}
-              <span className="mt-1 block text-gradient-brand">{heroAccent}</span>
+              <span className="mt-2 block text-gradient-brand">{heroAccent}</span>
             </h1>
             <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-foreground/70 sm:mt-5 sm:text-base">
               {content.description}
