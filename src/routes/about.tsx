@@ -410,7 +410,7 @@ function AboutPage() {
                 {fieldPhotos.map((photo, index) => (
                   <figure
                     key={photo.id}
-                    className={`field-story-card group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-deep ${photo.image_url.includes("/about/portrait/") ? "w-[62vw] max-w-[16rem] sm:w-[16rem] lg:w-[16rem] lg:max-w-none" : "w-[82vw] max-w-[22rem] sm:w-[23rem] lg:w-[calc((100%_-_2.5rem)/3)] lg:max-w-none"}`}
+                    className={`field-story-card group flex shrink-0 self-start snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-deep ${photo.image_url.includes("/about/portrait/") ? "w-[62vw] max-w-[16rem] sm:w-[16rem] lg:w-[16rem] lg:max-w-none" : "w-[82vw] max-w-[22rem] sm:w-[23rem] lg:w-[calc((100%_-_2.5rem)/3)] lg:max-w-none"}`}
                   >
                     <div className="on-dark relative overflow-hidden">
                       <img
