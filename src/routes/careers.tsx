@@ -20,7 +20,6 @@ import { PageShell } from "@/components/page-shell";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import { supabase } from "@/integrations/supabase/client";
 import { careerVacancies, type Vacancy } from "@/content/careers";
-import { presenceCountries } from "@/content/global-presence";
 import { DEMO_MODE, getDemoRows } from "@/lib/demo-admin";
 import { getDefaultSiteContent, useSiteContent } from "@/lib/site-content";
 
@@ -124,8 +123,10 @@ function CareersPage() {
   const content = useSiteContent("careers");
   const globalContent = useSiteContent("global");
   const hrEmail = content.hr_email || CAREERS_DEFAULTS.hr_email;
+  const hrSecondaryEmail = "hr1@modtechworld.com";
   const hrPhone = content.hr_phone || CAREERS_DEFAULTS.hr_phone;
-  const generalApplicationHref = generalApplicationHrefFor(hrEmail);
+  const generalApplicationHref = generalApplicationHrefFor(`${hrEmail},${hrSecondaryEmail}`);
+  const hrEmailDisplay = `${hrEmail} · ${hrSecondaryEmail}`;
 
   // The bundled requisition list seeds the cache so the server renders real
   // roles (and search engines index them) instead of an empty skeleton; the
@@ -195,7 +196,7 @@ function CareersPage() {
               href={generalApplicationHref}
               className="inline-flex items-center justify-center gap-2 break-all rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <Mail className="h-4 w-4 shrink-0" /> {hrEmail}
+              <Mail className="h-4 w-4 shrink-0" /> {hrEmailDisplay}
             </a>
           </div>
 
@@ -215,7 +216,7 @@ function CareersPage() {
             />
             <HeroStat
               icon={<Globe2 className="h-4 w-4" />}
-              value={`${presenceCountries.length} countries`}
+              value="45+ countries"
               label="Where our machines run"
             />
           </dl>
