@@ -166,15 +166,15 @@ function ContactPage() {
                 <p className="mt-1 text-xs text-muted-foreground">Service, spares and on-site assistance</p>
               </div>
             </div>
-            <details className="group rounded-2xl border border-border bg-card p-5 sm:p-6">
-              <summary className="cursor-pointer font-display text-sm font-bold text-foreground marker:text-brand">
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <div className="font-display text-sm font-bold text-foreground">
                 Spares &amp; vendor enquiries
-              </summary>
-              <div className="mt-3 grid gap-3 border-t border-border pt-3 text-sm">
-                <a href={`mailto:${companyContact.sparesEmail}`} className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline">Spares: {companyContact.sparesEmail}</a>
-                <a href={`mailto:${companyContact.vendorEmail}`} className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline">Vendors: {companyContact.vendorEmail}</a>
               </div>
-            </details>
+              <div className="mt-3 grid gap-3 border-t border-border pt-3 text-sm">
+                <a href={`mailto:${companyContact.sparesEmail}`} className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline">{companyContact.sparesEmail}</a>
+                <a href={`mailto:${companyContact.vendorEmail}`} className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline">{companyContact.vendorEmail}</a>
+              </div>
+            </div>
           </div>
 
           <div className="hidden">
@@ -244,25 +244,25 @@ function ContactPage() {
                 </p>
               </div>
             </div>
-            <details className="group rounded-xl border border-border bg-card p-4 sm:rounded-2xl sm:p-5">
-              <summary className="cursor-pointer font-display text-sm font-semibold text-foreground marker:text-brand">
-                Spares & vendor enquiries
-              </summary>
+            <div className="rounded-xl border border-border bg-card p-4 sm:rounded-2xl sm:p-5">
+              <div className="font-display text-sm font-semibold text-foreground">
+                Spares &amp; vendor enquiries
+              </div>
               <div className="mt-3 grid gap-3 border-t border-border pt-3 text-sm">
                 <a
                   href={`mailto:${companyContact.sparesEmail}`}
                   className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline"
                 >
-                  Spares: {companyContact.sparesEmail}
+                  {companyContact.sparesEmail}
                 </a>
                 <a
                   href={`mailto:${companyContact.vendorEmail}`}
                   className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline"
                 >
-                  Vendors: {companyContact.vendorEmail}
+                  {companyContact.vendorEmail}
                 </a>
               </div>
-            </details>
+            </div>
             <div className="flex min-w-0 items-start gap-3 rounded-xl border border-border bg-card p-4 sm:gap-4 sm:rounded-2xl sm:p-5">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-secondary/40 text-brand sm:h-11 sm:w-11 sm:rounded-xl">
                 <MapPin className="h-5 w-5" aria-hidden="true" />
