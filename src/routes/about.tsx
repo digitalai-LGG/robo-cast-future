@@ -23,7 +23,7 @@ import {
   Zap,
 } from "lucide-react";
 import { DragRail } from "@/components/drag-rail";
-import { HeroVideoBackground } from "@/components/hero-video-background";
+import { YouTubeBackground } from "@/components/youtube-background";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { stats } from "@/content/site-data";
@@ -211,17 +211,17 @@ function AboutPage() {
     <PageShell>
       <section className="home-hero on-dark relative isolate overflow-hidden border-b border-border bg-carbon lg:min-h-[680px]">
         <div className="relative isolate aspect-video w-full overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-          <HeroVideoBackground
-            videoSrc="/modtech-about-automation.mp4"
-            posterSrc="/modtech-about-video-poster.webp"
-            preload="auto"
-            showPlaybackControl
-            playbackControlClassName="lg:bottom-auto lg:top-6"
+          <YouTubeBackground
+            videoId="OVS9l9h-Bbc"
+            title="About Modtech background video"
+            priority
+            fallbackImageSrc="/modtech-about-video-poster.webp"
+            playingClassName="opacity-100"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon/70 via-transparent to-transparent lg:hidden" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon/50 via-transparent to-transparent lg:hidden" />
         </div>
-        <div className="pointer-events-none absolute inset-0 z-10 hidden bg-gradient-to-r from-carbon via-carbon/90 to-carbon/20 lg:block" />
-        <div className="pointer-events-none absolute inset-0 z-10 hidden bg-gradient-to-t from-carbon via-transparent to-carbon/55 lg:block" />
+        <div className="pointer-events-none absolute inset-0 z-10 hidden bg-gradient-to-r from-carbon via-carbon/70 to-carbon/15 lg:block" />
+        <div className="pointer-events-none absolute inset-0 z-10 hidden bg-gradient-to-t from-carbon via-transparent to-carbon/40 lg:block" />
         <div className="pointer-events-none absolute inset-0 z-10 hidden bg-grid opacity-15 lg:block" />
 
         <div className="relative z-20 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-8 pt-8 sm:px-8 sm:pb-10 lg:min-h-[680px] lg:pt-16">

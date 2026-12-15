@@ -212,7 +212,7 @@ function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-7 lg:grid-cols-[1.1fr_0.7fr_1.5fr] lg:gap-12">
         <section className="min-w-0" aria-label="Modtech Machine">
           <Link to="/" className="inline-flex flex-col gap-2" aria-label="Modtech Machine — home">
-            <BrandLogo className="h-9 text-foreground" />
+            <BrandLogo className="h-12 text-foreground" />
             <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-brand">
               Investment Casting · Robotics &amp; Automation
             </span>
@@ -221,30 +221,31 @@ function SiteFooter() {
             {content.company_tagline}
           </p>
           <div className="mt-5" aria-label="Modtech memberships and affiliations">
-            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-brand">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">
               Modtech member of
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <img
-                src="/partners/member-f1.png"
-                alt="Investment Casting Institute"
-                className="h-12 w-16 rounded-md bg-white object-contain p-1"
-              />
-              <img
-                src="/partners/member-f2.png"
-                alt="EICF"
-                className="h-12 w-16 rounded-md bg-white object-contain p-1"
-              />
-              <img
-                src="/partners/ifex.jpeg"
-                alt="IFEX"
-                className="h-12 w-16 rounded-md bg-white object-contain p-1"
-              />
-              <img
-                src="/partners/institute-indian-foundrymen.jpeg"
-                alt="The Institute of Indian Foundrymen"
-                className="h-12 w-28 rounded-md bg-white object-contain p-1"
-              />
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <div className="flex h-14 w-16 items-center justify-center overflow-hidden rounded-lg bg-white p-1.5 shadow-sm">
+                <img
+                  src="/partners/member-f1.png"
+                  alt="Investment Casting Institute"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="flex h-14 w-16 items-center justify-center overflow-hidden rounded-lg bg-white p-1.5 shadow-sm">
+                <img
+                  src="/partners/member-f2.png"
+                  alt="EICF"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="flex h-14 w-32 items-center justify-center overflow-hidden rounded-lg bg-white px-2 py-1 shadow-sm">
+                <img
+                  src="/partners/institute-indian-foundrymen.jpeg"
+                  alt="The Institute of Indian Foundrymen"
+                  className="h-full w-full object-contain"
+                />
+              </div>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -303,7 +304,7 @@ function SiteFooter() {
                     <span className="block font-display text-xs font-semibold leading-snug text-foreground">
                       {contact.label}
                     </span>
-                    <span className="mt-1 block break-all text-[9px] leading-snug tracking-[-0.02em] text-brand sm:text-[11px] sm:tracking-normal">
+                    <span className="mt-1 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[9px] leading-snug tracking-[-0.02em] text-brand sm:text-[11px] sm:tracking-normal">
                       {contact.email}
                     </span>
                   </span>

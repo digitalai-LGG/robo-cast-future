@@ -73,7 +73,7 @@ const DIVISION_MENU: Array<{
         href: "/machines?division=casting#wax-room-automation",
         children: [
           { label: "KAWAS — Robotic Wax Assembly Cell", href: "/machines/kawas" },
-          { label: "Wax Injection Cell", href: "/machines/wax-injection-cell" },
+          { label: "Wax Auto Cell", href: "/machines/wax-injection-cell" },
         ],
       },
       {
@@ -196,7 +196,7 @@ export function SiteHeader({ announcement }: { announcement: Announcement | null
           className="inline-flex min-w-0 items-center justify-self-start"
           aria-label="Modtech Machine — home"
         >
-          <BrandLogo className="h-9 text-foreground sm:h-10" />
+          <BrandLogo className="h-12 text-foreground sm:h-[3.25rem]" />
         </Link>
 
         <nav

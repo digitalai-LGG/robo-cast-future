@@ -73,7 +73,6 @@ function applyHref(title: string, hrEmail: string) {
   ].join("\n");
   return `mailto:${hrEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
-
 function generalApplicationHrefFor(hrEmail: string) {
   return `mailto:${hrEmail}?subject=${encodeURIComponent(
     "General application | Modtech Machines",
@@ -194,13 +193,13 @@ function CareersPage() {
             </a>
             <a
               href={generalApplicationHrefFor(hrEmail)}
-              className="inline-flex items-center justify-center gap-2 break-all rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="inline-flex max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/5 px-6 py-3 text-xs font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-sm"
             >
               <Mail className="h-4 w-4 shrink-0" /> {hrEmail}
             </a>
             <a
               href={secondaryApplicationHref}
-              className="inline-flex items-center justify-center gap-2 break-all rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="inline-flex max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/5 px-6 py-3 text-xs font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-sm"
             >
               <Mail className="h-4 w-4 shrink-0" /> {hrSecondaryEmail}
             </a>
@@ -378,7 +377,7 @@ function CareersPage() {
                 <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                   Email
                 </span>
-                <span className="mt-0.5 block break-all text-sm font-semibold text-brand">
+                <span className="mt-0.5 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs font-semibold text-brand sm:text-sm">
                   {hrEmail}
                 </span>
               </span>
@@ -549,3 +548,4 @@ function ContactLine({
     <p className="flex gap-3">{content}</p>
   );
 }
+

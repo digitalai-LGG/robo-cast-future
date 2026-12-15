@@ -52,7 +52,7 @@ function DivisionsPage() {
       <section className="division-hero on-dark relative isolate overflow-hidden bg-carbon px-5 py-10 sm:px-8 sm:py-14">
         <div className="pointer-events-none absolute inset-0 -z-20">
           <img
-            src={automationImages.robot6Axis}
+            src={automationImages.palletizer}
             alt=""
             aria-hidden
             className="h-full w-full object-cover opacity-20"

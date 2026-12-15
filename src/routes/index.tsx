@@ -5,7 +5,6 @@ import { PresenceMarquee } from "@/components/presence-marquee";
 import { Button } from "@/components/ui/button";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import { modeData, processSteps, type Mode } from "@/content/site-data";
-import { presenceCountries } from "@/content/global-presence";
 import { useSiteContent } from "@/lib/site-content";
 import { automationImages } from "@/content/automation-data";
 
@@ -184,7 +183,7 @@ function HomePage() {
               <span className="block text-gradient-brand">Deployed worldwide.</span>
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Modtech machines run in {presenceCountries.length} countries across Europe, Asia and
+              Modtech machines run in 45+ countries across Europe, Asia and
               the Americas.
             </p>
           </div>

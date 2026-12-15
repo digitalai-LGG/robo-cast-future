@@ -702,7 +702,7 @@ const castingMachines: Machine[] = [
   {
     code: "WA.01",
     slug: "wax-injection-cell",
-    title: "Wax Injection Cell",
+    title: "Wax Auto Cell",
     image: castingProductImages.waxInjectionCell,
     category: "casting",
     group: "wax-automation",
@@ -841,12 +841,16 @@ const castingMachines: Machine[] = [
     applications: ["Primary & back-up slurries", "Ceramic core slurries"],
     specs: [
       { label: "Operation", value: "High-shear dispersion / low-speed hold mixing" },
-      { label: "Speed control", value: "Variable-frequency drive" },
+      { label: "Standard speed", value: "35–110 RPM" },
+      { label: "Special speed", value: "Up to 1,100 RPM available" },
+      { label: "Main motor", value: "5 hp standard; other powers available" },
       { label: "Vessel", value: "Hemispherical bottom with tapered walls" },
       { label: "Tank arrangement", value: "Mobile or fixed" },
+      { label: "Blade configuration", value: "Application-specific mixing blades" },
       { label: "Maintenance access", value: "Pivoting mixer arrangement" },
       { label: "Control options", value: "Analogue or digital; fixed or programmable PLC" },
       { label: "Slurry handling", value: "Optional slurry pumping and transfer; tilting tank" },
+      { label: "Cooling", value: "Water-cooled mixing drums available" },
     ],
     officialSourceUrl: "https://www.modtechworld.com/product-detail.php?id=21",
   },
@@ -1033,8 +1037,11 @@ const castingMachines: Machine[] = [
     specs: [
       { label: "Software", value: "Windows based" },
       { label: "Recipes", value: "Unlimited" },
+      { label: "Shell tracking", value: "Online storage and tracking of shell part numbers" },
+      { label: "Production logs", value: "Unlimited production logs" },
       { label: "Access", value: "Multi-level permissions" },
       { label: "Integration", value: "ERP ready" },
+      { label: "System overview", value: "On-site and remote line overview" },
       {
         label: "Monitoring",
         value: "Real-time shell-room, equipment and I/O status with fault logging",

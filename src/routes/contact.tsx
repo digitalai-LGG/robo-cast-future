@@ -110,7 +110,7 @@ function ContactPage() {
                 <div className="text-sm font-bold leading-snug text-foreground">
                   Investment casting machinery enquiry
                 </div>
-                <a href={`mailto:${global.primary_email}`} className="mt-1 block break-all font-display text-sm font-bold text-foreground transition group-hover:text-brand sm:text-base">
+                <a href={`mailto:${global.primary_email}`} className="mt-1 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-display text-xs font-bold text-foreground transition group-hover:text-brand sm:text-base">
                   {global.primary_email}
                 </a>
                 <a href={`tel:${telHref(primaryPhone)}`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground transition hover:text-brand">
@@ -146,7 +146,7 @@ function ContactPage() {
                 <div className="text-sm font-bold leading-snug text-foreground">
                   Robotics &amp; automation enquiry
                 </div>
-                <a href={`mailto:${global.automation_email}`} className="mt-1 block break-all font-display text-sm font-bold text-foreground transition group-hover:text-brand sm:text-base">
+                <a href={`mailto:${global.automation_email}`} className="mt-1 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-display text-xs font-bold text-foreground transition group-hover:text-brand sm:text-base">
                   {global.automation_email}
                 </a>
                 <a href={`tel:${telHref(automationPhone)}`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground transition hover:text-brand">
@@ -171,8 +171,8 @@ function ContactPage() {
                 Spares &amp; vendor enquiries
               </summary>
               <div className="mt-3 grid gap-3 border-t border-border pt-3 text-sm">
-                <a href={`mailto:${companyContact.sparesEmail}`} className="break-all text-brand hover:underline">Spares: {companyContact.sparesEmail}</a>
-                <a href={`mailto:${companyContact.vendorEmail}`} className="break-all text-brand hover:underline">Vendors: {companyContact.vendorEmail}</a>
+                <a href={`mailto:${companyContact.sparesEmail}`} className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline">Spares: {companyContact.sparesEmail}</a>
+                <a href={`mailto:${companyContact.vendorEmail}`} className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline">Vendors: {companyContact.vendorEmail}</a>
               </div>
             </details>
           </div>
@@ -191,7 +191,7 @@ function ContactPage() {
                 </div>
                 <a
                   href={`mailto:${global.primary_email}`}
-                  className="mt-1 block break-all font-display text-sm font-semibold text-foreground transition group-hover:text-brand sm:text-base"
+                  className="mt-1 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-display text-xs font-semibold text-foreground transition group-hover:text-brand sm:text-base"
                 >
                   {global.primary_email}
                 </a>
@@ -214,7 +214,7 @@ function ContactPage() {
                 </div>
                 <a
                   href={`mailto:${global.automation_email}`}
-                  className="mt-1 block break-all font-display text-base font-bold text-foreground transition group-hover:text-brand sm:text-lg"
+                  className="mt-1 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-display text-xs font-bold text-foreground transition group-hover:text-brand sm:text-lg"
                 >
                   {global.automation_email}
                 </a>
@@ -251,13 +251,13 @@ function ContactPage() {
               <div className="mt-3 grid gap-3 border-t border-border pt-3 text-sm">
                 <a
                   href={`mailto:${companyContact.sparesEmail}`}
-                  className="break-all text-brand hover:underline"
+                  className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline"
                 >
                   Spares: {companyContact.sparesEmail}
                 </a>
                 <a
                   href={`mailto:${companyContact.vendorEmail}`}
-                  className="break-all text-brand hover:underline"
+                  className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-brand hover:underline"
                 >
                   Vendors: {companyContact.vendorEmail}
                 </a>
