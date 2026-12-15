@@ -3,7 +3,7 @@ const casePacker = "/productsimg/products/case-packer-robot-cell.png";
 const palletizer = "/productsimg/products/palletizing-robot-cell.png";
 // Use the clean palletizing-cell render for robotics showcases and division
 // cards so the machine remains clearly visible in wide, full-bleed layouts.
-const roboticCellPhoto = palletizer;
+const roboticCellPhoto = palletizingCell;
 const pickPlaceRobotCell = "/productsimg/products/pick-place-robot-cell.png";
 const visionInspectionCell = "/productsimg/products/vision-inspection-cell.png";
 const robot6Axis = "/productsimg/robots/robot-6-axis.jpg";
