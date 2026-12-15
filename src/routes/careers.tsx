@@ -126,7 +126,7 @@ function CareersPage() {
   const hrSecondaryEmail = "hr1@modtechworld.com";
   const hrPhone = content.hr_phone || CAREERS_DEFAULTS.hr_phone;
   const generalApplicationHref = generalApplicationHrefFor(`${hrEmail},${hrSecondaryEmail}`);
-  const hrEmailDisplay = `${hrEmail} · ${hrSecondaryEmail}`;
+  const secondaryApplicationHref = generalApplicationHrefFor(hrSecondaryEmail);
 
   // The bundled requisition list seeds the cache so the server renders real
   // roles (and search engines index them) instead of an empty skeleton; the
@@ -193,10 +193,16 @@ function CareersPage() {
               See open roles <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <a
-              href={generalApplicationHref}
+              href={generalApplicationHrefFor(hrEmail)}
               className="inline-flex items-center justify-center gap-2 break-all rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <Mail className="h-4 w-4 shrink-0" /> {hrEmailDisplay}
+              <Mail className="h-4 w-4 shrink-0" /> {hrEmail}
+            </a>
+            <a
+              href={secondaryApplicationHref}
+              className="inline-flex items-center justify-center gap-2 break-all rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white/85 backdrop-blur transition hover:border-brand/55 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Mail className="h-4 w-4 shrink-0" /> {hrSecondaryEmail}
             </a>
           </div>
 
