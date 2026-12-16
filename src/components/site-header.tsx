@@ -196,7 +196,7 @@ export function SiteHeader({ announcement }: { announcement: Announcement | null
           className="inline-flex min-w-0 items-center justify-self-start"
           aria-label="Modtech Machine — home"
         >
-          <BrandLogo className="h-12 text-foreground sm:h-[3.25rem]" />
+          <BrandLogo className="h-14 text-foreground sm:h-[4rem]" />
         </Link>
 
         <nav

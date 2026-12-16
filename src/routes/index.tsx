@@ -258,7 +258,6 @@ function HomePage() {
 function HomeDivisionCard({ division }: { division: Mode }) {
   const data = modeData[division];
   const image = division === "casting" ? automationImages.casting : automationImages.roboticCellPhoto;
-  const code = division === "casting" ? "DIV.01" : "DIV.02";
 
   return (
     <Link
@@ -274,10 +273,7 @@ function HomeDivisionCard({ division }: { division: Mode }) {
           className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.045]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-carbon/80 via-carbon/20 to-transparent" />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
-          <span className="rounded-full border border-brand/40 bg-carbon/70 px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-brand">
-            {code}
-          </span>
+        <div className="absolute inset-x-0 top-0 flex justify-end p-4 sm:p-5">
           <span className="grid h-9 w-9 place-items-center rounded-full border border-foreground/25 bg-carbon/60 text-foreground transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground sm:h-10 sm:w-10">
             <ArrowUpRight className="h-4 w-4 transition group-hover:rotate-12" />
           </span>
@@ -285,10 +281,7 @@ function HomeDivisionCard({ division }: { division: Mode }) {
       </div>
 
       <div className="p-5 sm:p-6 lg:p-7">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
-          {data.kicker}
-        </p>
-        <h2 className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+        <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
           {data.label}
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">

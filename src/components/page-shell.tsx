@@ -212,7 +212,7 @@ function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-6 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-7 lg:grid-cols-[1.1fr_0.7fr_1.5fr] lg:gap-12">
         <section className="min-w-0" aria-label="Modtech Machine">
           <Link to="/" className="inline-flex flex-col gap-2" aria-label="Modtech Machine — home">
-            <BrandLogo className="h-12 text-foreground" />
+            <BrandLogo className="h-14 text-foreground" />
             <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-brand">
               Investment Casting · Robotics &amp; Automation
             </span>

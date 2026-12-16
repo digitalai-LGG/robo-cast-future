@@ -3,7 +3,6 @@ import {
   Anchor,
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
   Car,
   Droplets,
   Factory,
@@ -11,7 +10,6 @@ import {
   Hammer,
   Headphones,
   HeartPulse,
-  MoveHorizontal,
   Pill,
   Plane,
   Settings2,
@@ -56,19 +54,16 @@ export const Route = createFileRoute("/about")({
 
 const story = [
   {
-    code: "01",
     year: "1990",
     title: "Investment casting roots",
     body: "Modtech began by building investment casting machinery around real foundry requirements.",
   },
   {
-    code: "02",
     year: "Today",
     title: "Two engineering divisions",
     body: "Casting machinery and robotic automation now work together under one accountable team.",
   },
   {
-    code: "03",
     year: "Next",
     title: "Production that keeps improving",
     body: "Maintainable systems, practical controls and lifecycle upgrades protect long-term output.",
@@ -190,11 +185,6 @@ function IndustriesRail() {
           <IndustryCard key={industry.name} industry={industry} index={index} />
         ))}
       </DragRail>
-      <p className="mt-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground sm:mt-1">
-        <MoveHorizontal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-        <span className="sm:hidden">Swipe to see more</span>
-        <span className="hidden sm:inline">Drag, swipe or use the arrows</span>
-      </p>
     </div>
   );
 }
@@ -295,22 +285,6 @@ function AboutPage() {
                 dependable, maintainable and easier to improve.
               </p>
 
-              <dl className="mt-7 grid grid-cols-3 overflow-hidden rounded-2xl border border-border bg-card/80 shadow-card backdrop-blur sm:max-w-xl">
-                {[
-                  ["35+", "Years"],
-                  ["02", "Divisions"],
-                  ["01", "Team"],
-                ].map(([value, label]) => (
-                  <div key={label} className="border-r border-border p-3.5 last:border-r-0 sm:p-5">
-                    <dd className="font-display text-xl font-bold text-brand sm:text-2xl">
-                      {value}
-                    </dd>
-                    <dt className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-muted-foreground sm:text-[9px]">
-                      {label}
-                    </dt>
-                  </div>
-                ))}
-              </dl>
             </div>
 
             <ol
@@ -319,7 +293,7 @@ function AboutPage() {
             >
               {story.map((item, index) => (
                 <li
-                  key={item.code}
+                  key={item.title}
                   className="story-step reveal-on-scroll group relative pb-5 pl-9 last:pb-0 sm:pb-7 sm:pl-14"
                   data-reveal-delay={index * 140 + 80}
                 >
@@ -332,9 +306,6 @@ function AboutPage() {
                       <span className="rounded-full border border-brand/20 bg-brand/[0.07] px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-brand">
                         {item.year}
                       </span>
-                      <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-muted-foreground/70">
-                        {item.code}
-                      </span>
                     </div>
                     <h3 className="mt-5 font-display text-xl font-bold leading-tight transition-colors group-hover:text-brand sm:text-2xl">
                       {item.title}
@@ -342,12 +313,6 @@ function AboutPage() {
                     <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                       {item.body}
                     </p>
-                    <div className="mt-5 flex items-center gap-3" aria-hidden="true">
-                      <span className="h-px w-8 bg-brand/60 transition-all duration-500 group-hover:w-14" />
-                      <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-muted-foreground">
-                        {index === story.length - 1 ? "Future ready" : "Built to progress"}
-                      </span>
-                    </div>
                   </article>
                 </li>
               ))}
@@ -407,7 +372,7 @@ function AboutPage() {
                 controlsPlacement="overlay"
                 className="-mx-1 px-1 sm:-mx-2 sm:px-2"
               >
-                {fieldPhotos.map((photo, index) => (
+                {fieldPhotos.map((photo) => (
                   <figure
                     key={photo.id}
                     className={`field-story-card group flex shrink-0 self-start snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-deep ${photo.image_url.includes("/about/portrait/") ? "w-[62vw] max-w-[16rem] sm:w-[16rem] lg:w-[16rem] lg:max-w-none" : "w-[82vw] max-w-[22rem] sm:w-[23rem] lg:w-[calc((100%_-_2.5rem)/3)] lg:max-w-none"}`}
@@ -420,10 +385,6 @@ function AboutPage() {
                         decoding="async"
                         className={`w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none ${photo.image_url.includes("/about/portrait/") ? "aspect-[9/16]" : "aspect-video"}`}
                       />
-                      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-carbon/70 px-3 py-1.5 font-mono text-[9px] text-white backdrop-blur-md">
-                        {String(index + 1).padStart(2, "0")} /{" "}
-                        {String(fieldPhotos.length).padStart(2, "0")}
-                      </span>
                     </div>
                     <figcaption className="flex flex-1 flex-col p-5">
                       <h3 className="font-display text-lg font-semibold">{photo.title}</h3>
@@ -436,11 +397,6 @@ function AboutPage() {
                   </figure>
                 ))}
               </DragRail>
-              <p className="mt-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground sm:mt-1">
-                <MoveHorizontal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                <span className="sm:hidden">Swipe to see more</span>
-                <span className="hidden sm:inline">Drag, swipe or use the arrows</span>
-              </p>
             </div>
           </div>
         </section>
@@ -492,10 +448,6 @@ function AboutPage() {
                 height="1426"
                 className="certificate-preview-image h-auto w-full rounded-2xl border border-black/10 bg-white transition duration-700 ease-out group-hover:scale-[1.015]"
               />
-              <span className="on-dark absolute left-5 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-carbon/80 px-3 py-2 font-mono text-[8px] font-semibold uppercase tracking-[0.15em] text-white shadow-lg backdrop-blur-md sm:left-7 sm:top-7">
-                <BadgeCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> Official
-                document
-              </span>
               <span className="on-dark absolute bottom-5 right-5 z-10 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-carbon/80 text-white shadow-lg backdrop-blur-md transition group-hover:bg-brand group-hover:text-brand-foreground sm:bottom-7 sm:right-7">
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </span>
