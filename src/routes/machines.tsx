@@ -134,9 +134,9 @@ function MachinesPage() {
           />
           {/* Dark overlays keep the copy readable while preserving the machine
               silhouette and detail in the background. */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon via-carbon/15 to-transparent lg:bg-gradient-to-r lg:from-carbon lg:via-carbon/70 lg:to-carbon/15" />
-          <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-carbon via-carbon/20 to-carbon/45 lg:block" />
-          <div className="pointer-events-none absolute inset-0 bg-carbon/40 shadow-[inset_0_0_120px_rgba(0,0,0,0.72)]" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon/85 via-carbon/30 to-transparent lg:bg-gradient-to-r lg:from-carbon/95 lg:via-carbon/68 lg:to-carbon/20" />
+          <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-carbon/55 via-transparent to-carbon/35 lg:block" />
+          <div className="pointer-events-none absolute inset-0 bg-carbon/32 shadow-[inset_0_0_140px_rgba(0,0,0,0.78)]" />
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-10" />
         </div>
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-0 lg:py-0">
@@ -152,14 +152,14 @@ function MachinesPage() {
           <div className="mt-2 sm:mt-6 lg:mt-8">
             <div>
               <h1
-                className="reveal max-w-4xl break-words pb-2 font-display text-[clamp(2.1rem,5.5vw,5.7rem)] font-bold leading-[1.1] tracking-[-0.035em] sm:leading-[1.06] sm:tracking-[-0.04em]"
+                className="reveal max-w-4xl break-words pb-2 font-display text-[clamp(2.1rem,5.5vw,5.7rem)] font-bold leading-[1.1] tracking-[-0.035em] drop-shadow-[0_6px_14px_rgba(0,0,0,0.78)] sm:leading-[1.06] sm:tracking-[-0.04em]"
                 style={{ animationDelay: "110ms" }}
               >
                 {categoryMeta[division].label}
                 <span className="block text-gradient-brand">machines & systems.</span>
               </h1>
               <p
-                className="reveal mt-4 max-w-2xl text-sm leading-relaxed text-foreground/70 sm:mt-6 sm:text-base lg:text-lg"
+                className="reveal mt-4 max-w-2xl text-sm leading-relaxed text-foreground/70 drop-shadow-[0_2px_7px_rgba(0,0,0,0.86)] sm:mt-6 sm:text-base lg:text-lg"
                 style={{ animationDelay: "170ms" }}
               >
                 {divisionContent.description}
