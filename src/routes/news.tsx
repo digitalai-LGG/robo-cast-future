@@ -308,7 +308,7 @@ export function BlogsPage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-6 sm:mt-8 lg:grid-cols-[1fr_0.72fr] lg:items-end lg:gap-10">
             <div>
-              <h1 className="reveal max-w-4xl font-display text-[clamp(2.25rem,6vw,6.5rem)] font-bold leading-[1.02] tracking-[-0.05em] sm:leading-[0.92]">
+              <h1 className="reveal max-w-4xl font-display text-[clamp(2.25rem,6vw,6.5rem)] font-bold leading-[1.05] tracking-[-0.05em] sm:leading-[1.02]">
                 Ideas in motion.{" "}
                 <span className="block text-gradient-brand">Progress in practice.</span>
               </h1>

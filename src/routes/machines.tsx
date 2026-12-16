@@ -136,7 +136,7 @@ function MachinesPage() {
               silhouette and detail in the background. */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon via-carbon/15 to-transparent lg:bg-gradient-to-r lg:from-carbon lg:via-carbon/70 lg:to-carbon/15" />
           <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-carbon via-carbon/20 to-carbon/45 lg:block" />
-          <div className="pointer-events-none absolute inset-0 bg-carbon/55 shadow-[inset_0_0_100px_rgba(0,0,0,0.65)]" />
+          <div className="pointer-events-none absolute inset-0 bg-carbon/40 shadow-[inset_0_0_120px_rgba(0,0,0,0.72)]" />
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-10" />
         </div>
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-0 lg:py-0">
@@ -152,7 +152,7 @@ function MachinesPage() {
           <div className="mt-2 sm:mt-6 lg:mt-8">
             <div>
               <h1
-                className="reveal max-w-4xl font-display text-[clamp(2.1rem,5.5vw,5.7rem)] font-bold leading-[0.98] tracking-[-0.035em] sm:leading-[0.96] sm:tracking-[-0.04em]"
+                className="reveal max-w-4xl break-words pb-2 font-display text-[clamp(2.1rem,5.5vw,5.7rem)] font-bold leading-[1.1] tracking-[-0.035em] sm:leading-[1.06] sm:tracking-[-0.04em]"
                 style={{ animationDelay: "110ms" }}
               >
                 {categoryMeta[division].label}
@@ -288,6 +288,9 @@ function MachineCard({
   priority: boolean;
   activeDivision?: Mode;
 }) {
+  const splitImages =
+    machine.slug === "shell-knock-off" ? (machine.images?.slice(2, 4) ?? []).filter(Boolean) : [];
+
   return (
     <Link
       to="/machines/$slug"
@@ -303,7 +306,24 @@ function MachineCard({
           isCatalogueCutout(machine) ? "bg-[#f6f7e5]" : "bg-secondary"
         }`}
       >
-        {machine.image ? (
+        {splitImages.length === 2 ? (
+          <div className="relative z-10 grid h-full grid-cols-2 gap-1 bg-[#f6f7e5] transition duration-700 group-hover:scale-[1.035]">
+            {splitImages.map((image) => (
+              <MachineImage
+                key={image}
+                src={image}
+                alt={machine.title}
+                fallbackTitle={machine.title}
+                fallbackCode={machine.code}
+                fallbackCompact
+                fallbackClassName="absolute inset-0"
+                loading={priority ? "eager" : "lazy"}
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            ))}
+          </div>
+        ) : machine.image ? (
           <MachineImage
             src={machine.image}
             alt={machine.title}

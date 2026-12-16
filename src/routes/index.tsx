@@ -82,7 +82,7 @@ function HomePage() {
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.28em] text-brand sm:text-sm">
               {content.eyebrow}
             </p>
-            <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,4.8rem)] font-bold leading-[0.98] tracking-[-0.05em]">
+            <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,4.8rem)] font-bold leading-[1.02] tracking-[-0.05em]">
               {heroTitle}
               <span className="mt-2 block text-gradient-brand">{heroAccent}</span>
             </h1>
@@ -201,7 +201,7 @@ function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[minmax(17rem,0.7fr)_minmax(0,1.3fr)] lg:gap-0">
           <header className="reveal-on-scroll flex min-w-0 flex-col lg:border-r lg:border-foreground/20 lg:pr-12 xl:pr-16">
             <div className="max-w-xl">
-              <h2 className="font-display text-[clamp(2rem,7.5vw,3.7rem)] font-bold leading-[0.98] tracking-[-0.035em]">
+              <h2 className="font-display text-[clamp(2rem,7.5vw,3.7rem)] font-bold leading-[1.02] tracking-[-0.035em]">
                 {processContent.title}
                 <span className="block text-gradient-brand">{processContent.accent}</span>
               </h2>

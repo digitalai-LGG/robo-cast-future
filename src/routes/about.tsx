@@ -217,7 +217,7 @@ function AboutPage() {
         <div className="relative z-20 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-8 pt-8 sm:px-8 sm:pb-10 lg:min-h-[680px] lg:pt-16">
           <div className="max-w-4xl">
             <h1
-              className="reveal max-w-5xl font-display text-[clamp(2.4rem,7vw,6.2rem)] font-bold leading-[1.01] tracking-[-0.035em] sm:leading-[0.96]"
+              className="reveal max-w-5xl font-display text-[clamp(2.4rem,7vw,6.2rem)] font-bold leading-[1.05] tracking-[-0.035em] sm:leading-[1.02]"
               style={{ animationDelay: "100ms" }}
             >
               {content.title} <span className="text-gradient-brand">{content.accent}</span>
@@ -275,7 +275,7 @@ function AboutPage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-20">
             <div className="reveal-on-scroll lg:sticky lg:top-28 lg:self-start">
-              <h2 className="max-w-xl font-display text-[clamp(2.25rem,5vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em]">
+              <h2 className="max-w-xl font-display text-[clamp(2.25rem,5vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.035em]">
                 Built around real production
                 <span className="block text-gradient-brand">since 1990.</span>
               </h2>
@@ -454,7 +454,7 @@ function AboutPage() {
             </a>
 
             <div className="reveal-on-scroll" data-reveal-delay="120">
-              <h2 className="max-w-2xl font-display text-[clamp(2.25rem,5vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em]">
+              <h2 className="max-w-2xl font-display text-[clamp(2.25rem,5vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.035em]">
                 Quality you can
                 <span className="block text-gradient-brand">see and verify.</span>
               </h2>
