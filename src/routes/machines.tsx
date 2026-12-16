@@ -288,6 +288,11 @@ function MachineCard({
   priority: boolean;
   activeDivision?: Mode;
 }) {
+  const splitImages =
+    machine.slug === "shell-knock-off" && machine.image && machine.images?.[2]
+      ? [machine.image, machine.images[2]]
+      : [];
+
   return (
     <Link
       to="/machines/$slug"
@@ -303,7 +308,24 @@ function MachineCard({
           isCatalogueCutout(machine) ? "bg-[#f6f7e5]" : "bg-secondary"
         }`}
       >
-        {machine.image ? (
+        {splitImages.length === 2 ? (
+          <div className="relative z-10 grid h-full grid-cols-2 gap-1 bg-[#f6f7e5] transition duration-700 group-hover:scale-[1.035]">
+            {splitImages.map((image) => (
+              <MachineImage
+                key={image}
+                src={image}
+                alt={machine.title}
+                fallbackTitle={machine.title}
+                fallbackCode={machine.code}
+                fallbackCompact
+                fallbackClassName="absolute inset-0"
+                loading={priority ? "eager" : "lazy"}
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            ))}
+          </div>
+        ) : machine.image ? (
           <MachineImage
             src={machine.image}
             alt={machine.title}
