@@ -1168,7 +1168,10 @@ const castingMachines: Machine[] = [
     images: [
       castingGalleryImage("shell-knock-off", "front.webp"),
       castingGalleryImage("shell-knock-off", "side.webp"),
+      castingGalleryImage("shell-knock-off", "type-2-front.png"),
+      castingGalleryImage("shell-knock-off", "type-2-side.png"),
     ],
+    galleryCaptions: ["Type 1", "Type 1", "Type 2", "Type 2"],
     category: "casting",
     group: "fettling",
     tagline: "Pneumatic shell breaking after casting.",

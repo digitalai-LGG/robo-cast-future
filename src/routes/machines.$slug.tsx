@@ -1317,7 +1317,7 @@ function MachineGallery({ machine }: { machine: Machine }) {
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Show ${machine.galleryCaptions?.[index] || `${machine.title} view ${index + 1}`}`}
                 aria-pressed={activeIndex === index}
-                className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border bg-[#f6f7e5] transition duration-300 sm:h-20 sm:w-24 ${
+                className={`flex h-auto w-20 shrink-0 flex-col overflow-hidden rounded-xl border bg-[#f6f7e5] transition duration-300 sm:w-24 ${
                   activeIndex === index
                     ? "border-brand opacity-100 ring-2 ring-brand/30 shadow-[0_0_22px_-10px_var(--brand)]"
                     : "border-border opacity-60 hover:-translate-y-0.5 hover:border-brand/60 hover:opacity-100"
@@ -1330,8 +1330,13 @@ function MachineGallery({ machine }: { machine: Machine }) {
                   onError={(event) => {
                     event.currentTarget.style.display = "none";
                   }}
-                  className={`h-full w-full object-contain p-1 ${usesLightBackdropBlend(image) ? "mix-blend-darken" : ""}`}
+                  className={`h-16 w-full object-contain p-1 sm:h-20 ${usesLightBackdropBlend(image) ? "mix-blend-darken" : ""}`}
                 />
+                {machine.galleryCaptions?.[index] && (
+                  <span className="block bg-white px-1 py-1 text-center text-[10px] font-semibold leading-none text-black">
+                    {machine.galleryCaptions[index]}
+                  </span>
+                )}
               </button>
             ))}
             {videos.map((video, index) => {
