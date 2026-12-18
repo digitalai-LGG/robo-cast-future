@@ -29,6 +29,7 @@ import {
   Phone,
   Plus,
   Quote,
+  RefreshCw,
   Save,
   Search,
   Settings2,
@@ -818,7 +819,7 @@ function DashboardOverview({
   onNavigate: (tab: Tab) => void;
   role: "admin" | "editor" | "sales_manager" | "sales";
 }) {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["admin", "overview"],
     queryFn: async () => {
       if (demo) {
@@ -945,10 +946,24 @@ function DashboardOverview({
               : "Manage public content, review incoming leads and keep the website up to date."}
           </p>
         </div>
-        <div className="rounded-full border border-border bg-card px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          {newEnquiries.length} new {newEnquiries.length === 1 ? "enquiry" : "enquiries"}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="rounded-full border border-border bg-card px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            {newEnquiries.length} new {newEnquiries.length === 1 ? "enquiry" : "enquiries"}
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand disabled:cursor-wait disabled:opacity-60"
+            aria-label="Refresh dashboard data"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
         </div>
       </div>
+
+      <AdminHealth role={role} demo={demo} />
 
       {isLoading ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -1089,6 +1104,125 @@ function DashboardOverview({
         </>
       )}
     </div>
+  );
+}
+
+const HEALTH_TABLES: Record<
+  "admin" | "editor" | "sales_manager" | "sales",
+  Array<{ table: string; label: string; column?: string }>
+> = {
+  admin: [
+    { table: "announcement_bar", label: "Announcement bar" },
+    { table: "site_content", label: "Website content", column: "page_id" },
+    { table: "site_settings", label: "Email settings", column: "key" },
+    { table: "blog_posts", label: "Blog & articles" },
+    { table: "products", label: "Products" },
+    { table: "news_items", label: "News" },
+    { table: "exhibitions", label: "Exhibitions" },
+    { table: "career_vacancies", label: "Careers" },
+    { table: "enquiries", label: "Enquiries" },
+  ],
+  editor: [
+    { table: "site_content", label: "Website content", column: "page_id" },
+    { table: "blog_posts", label: "Blog & articles" },
+    { table: "products", label: "Products" },
+    { table: "news_items", label: "News" },
+    { table: "exhibitions", label: "Exhibitions" },
+    { table: "career_vacancies", label: "Careers" },
+  ],
+  sales_manager: [{ table: "enquiries", label: "Enquiries" }],
+  sales: [{ table: "enquiries", label: "Enquiries" }],
+};
+
+function AdminHealth({
+  role,
+  demo,
+}: {
+  role: "admin" | "editor" | "sales_manager" | "sales";
+  demo: boolean;
+}) {
+  const checks = HEALTH_TABLES[role];
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["admin", "health", role, demo],
+    enabled: !demo,
+    queryFn: async () => {
+      const results = await Promise.all(
+        checks.map(async (check) => {
+          const startedAt = Date.now();
+          const { error } = await supabase
+            .from(check.table as never)
+            .select(check.column ?? "id")
+            .limit(1);
+          return {
+            ...check,
+            ok: !error,
+            message: error?.message ?? "Ready",
+            latency: Date.now() - startedAt,
+          };
+        }),
+      );
+      return results;
+    },
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+    staleTime: 30_000,
+  });
+
+  if (demo) {
+    return (
+      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm">
+        <MonitorCog className="h-4 w-4 shrink-0 text-brand" />
+        <span className="text-muted-foreground">
+          Local demo mode is active. Supabase writes are disabled for this browser.
+        </span>
+      </div>
+    );
+  }
+
+  const failed = data?.filter((check) => !check.ok) ?? [];
+  const healthy = !isLoading && data?.length === checks.length && failed.length === 0;
+
+  return (
+    <section className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5" aria-labelledby="health-title">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-brand" />
+            <h2 id="health-title" className="font-display text-base font-bold">System health</h2>
+            <span className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase tracking-wider ${healthy ? "border-brand/30 bg-brand/5 text-brand" : "border-amber/40 bg-amber/10 text-amber"}`}>
+              {isLoading ? "Checking" : healthy ? "All checks passed" : `${failed.length} needs attention`}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Read access and migration availability for the admin workspace.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Run checks
+        </button>
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {(data ?? checks.map((check) => ({ ...check, ok: false, latency: 0, message: "Checking" }))).map((check) => (
+          <div key={check.table} className="flex min-w-0 items-center gap-2 rounded-xl border border-border/80 bg-background/50 px-3 py-2.5">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${check.ok ? "bg-brand shadow-glow" : isLoading ? "animate-pulse bg-muted-foreground" : "bg-amber"}`} />
+            <span className="min-w-0 flex-1 truncate text-xs">{check.label}</span>
+            <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+              {check.ok ? `${check.latency}ms` : isLoading ? "…" : "Check failed"}
+            </span>
+          </div>
+        ))}
+      </div>
+      {failed.length > 0 && (
+        <p className="mt-3 text-xs leading-relaxed text-amber">
+          {failed[0].label}: {failed[0].message}. If this is a new table, apply the matching Supabase migration before saving from admin.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -3686,6 +3820,9 @@ function Settings({ demo }: { demo: boolean }) {
 
   const values = form ?? data ?? {};
   const dirty = Boolean(form && JSON.stringify(form) !== JSON.stringify(data ?? {}));
+  const missingRequired = SETTING_FIELDS.filter(
+    (field) => field.required !== false && !values[field.key]?.trim(),
+  );
 
   return (
     <div className="max-w-2xl">
@@ -3715,6 +3852,14 @@ function Settings({ demo }: { demo: boolean }) {
             save.mutate(values);
           }}
         >
+          {missingRequired.length > 0 && (
+            <div className="flex items-start gap-3 rounded-xl border border-amber/40 bg-amber/10 p-4 text-sm text-amber" role="status">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p className="leading-relaxed">
+                Lead email delivery is not fully configured. Add {missingRequired.map((field) => field.label).join(", ")} and save before relying on enquiry notifications.
+              </p>
+            </div>
+          )}
           {SETTING_FIELDS.map((f) => (
             <div key={f.key}>
               <label
