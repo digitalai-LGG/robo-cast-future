@@ -105,26 +105,41 @@ function leadEmail(d: EnquiryInput, logoUrl: string, siteUrl: string) {
 export const submitEnquiry = createServerFn({ method: "POST" })
   .validator((input: unknown) => enquirySchema.parse(input))
   .handler(async ({ data }) => {
+    const { ensureServerEnv } = await import("@/lib/server-env.server");
+    ensureServerEnv();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const fingerprintHash = await enquiryFingerprint();
-    const { data: reserved, error: rateLimitError } = await supabaseAdmin.rpc(
-      "reserve_enquiry_request",
-      {
-        _fingerprint_hash: fingerprintHash,
-        _window_seconds: 3600,
-        _maximum_requests: 5,
-      },
-    );
-    if (rateLimitError) {
-      console.error("enquiry rate limit failed", rateLimitError.message);
-      throw new Error("Could not submit your enquiry. Please try again.");
+
+    // A lead must never be lost because the rate limiter is unavailable (for example a
+    // missing service-role key on the host). Only an explicit "limit reached" blocks it.
+    let reserved: boolean | null = null;
+    try {
+      const { data: allowed, error: rateLimitError } = await supabaseAdmin.rpc(
+        "reserve_enquiry_request",
+        {
+          _fingerprint_hash: fingerprintHash,
+          _window_seconds: 3600,
+          _maximum_requests: 5,
+        },
+      );
+      if (rateLimitError) console.error("enquiry rate limit failed", rateLimitError.message);
+      else reserved = allowed;
+    } catch (rateLimitError) {
+      console.error(
+        "enquiry rate limit unavailable",
+        rateLimitError instanceof Error ? rateLimitError.message : rateLimitError,
+      );
     }
-    if (!reserved) {
+    if (reserved === false) {
       throw new Error("Too many enquiries. Please wait before trying again.");
     }
 
-    const url = process.env["SUPABASE_URL"]!;
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) {
+      console.error("enquiry insert skipped: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing");
+      throw new Error("Could not save your enquiry. Please try again.");
+    }
     const supabasePublic = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {

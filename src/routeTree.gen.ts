@@ -24,6 +24,7 @@ import { Route as NewsRouteImport } from './routes/news'
 import { Route as ProcessRouteImport } from './routes/process'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as MachinesSlugRouteImport } from './routes/machines.$slug'
@@ -102,6 +103,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/process': typeof ProcessRoute
   '/solutions': typeof SolutionsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/machines/$slug': typeof MachinesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/process': typeof ProcessRoute
   '/solutions': typeof SolutionsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/machines/$slug': typeof MachinesSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/process': typeof ProcessRoute
   '/solutions': typeof SolutionsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/machines/$slug': typeof MachinesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/process'
     | '/solutions'
     | '/admin'
+    | '/api/health'
     | '/blog/$slug'
     | '/machines/$slug'
     | '/blog/'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/process'
     | '/solutions'
     | '/admin'
+    | '/api/health'
     | '/blog/$slug'
     | '/machines/$slug'
     | '/blog'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/process'
     | '/solutions'
     | '/_authenticated/admin'
+    | '/api/health'
     | '/blog/$slug'
     | '/machines/$slug'
     | '/blog/'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   ProcessRoute: typeof ProcessRoute
   SolutionsRoute: typeof SolutionsRoute
+  ApiHealthRoute: typeof ApiHealthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/'
@@ -434,6 +454,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   ProcessRoute: ProcessRoute,
   SolutionsRoute: SolutionsRoute,
+  ApiHealthRoute: ApiHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
