@@ -2619,8 +2619,11 @@ function Enquiries({
   const [assignee, setAssignee] = useState("all");
   const [editingContact, setEditingContact] = useState<string | null>(null);
   const [deletingLead, setDeletingLead] = useState<EnquiryRow | null>(null);
-  const { data, isLoading, error, refetch } = useQuery<EnquiryRow[]>({
+  const { data, isLoading, isFetching, error, refetch } = useQuery<EnquiryRow[]>({
     queryKey: ["admin", "enquiries"],
+    // New website leads appear without a manual reload.
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       if (demo) return getDemoRows("enquiries") as EnquiryRow[];
       const { data, error } = await supabase
@@ -2745,6 +2748,78 @@ function Enquiries({
       .includes(needle);
   });
 
+  const ownerName = (row: EnquiryRow) => {
+    const member = team.find((item) => item.id === row.assigned_to);
+    return member ? member.full_name || member.email || "" : "";
+  };
+  const leadDate = (value: string | null) =>
+    value
+      ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
+      : "";
+
+  function leadText(row: EnquiryRow) {
+    return [
+      `Name: ${row.name}`,
+      row.company ? `Company: ${row.company}` : "",
+      `Email: ${row.email}`,
+      row.phone ? `Phone: ${row.phone}` : "",
+      `Received: ${leadDate(row.created_at)}`,
+      `Status: ${row.status}${row.priority ? ` · Priority: ${row.priority}` : ""}`,
+      ownerName(row) ? `Owner: ${ownerName(row)}` : "",
+      "",
+      "Message:",
+      row.message,
+      row.internal_notes ? `\nInternal notes:\n${row.internal_notes}` : "",
+    ]
+      .filter((line, index, all) => line !== "" || all[index + 1] === "Message:")
+      .join("\n");
+  }
+
+  async function copyText(text: string, what: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${what} copied.`);
+    } catch {
+      toast.error("Copy failed. Select the text and copy it manually.");
+    }
+  }
+
+  // Tab-separated rows paste straight into Excel or Google Sheets as columns.
+  function copyAllLeads() {
+    const clean = (value: unknown) =>
+      String(value ?? "")
+        .replace(/[\t\r\n]+/g, " ")
+        .trim();
+    const header = [
+      "Received",
+      "Name",
+      "Company",
+      "Email",
+      "Phone",
+      "Status",
+      "Priority",
+      "Owner",
+      "Message",
+    ];
+    const lines = visibleRows.map((row) =>
+      [
+        leadDate(row.created_at),
+        row.name,
+        row.company,
+        row.email,
+        row.phone,
+        row.status,
+        row.priority,
+        ownerName(row),
+        row.message,
+      ].map(clean),
+    );
+    void copyText(
+      [header, ...lines].map((line) => line.join("\t")).join("\n"),
+      `${visibleRows.length} ${visibleRows.length === 1 ? "lead" : "leads"}`,
+    );
+  }
+
   function exportCsv() {
     // Lead fields are public form input. Prefix anything a spreadsheet would treat as a
     // formula so Excel, Numbers and Sheets show the text instead of executing it.
@@ -2767,20 +2842,21 @@ function Enquiries({
       "Internal Notes",
     ];
     const lines = visibleRows.map((row) => [
-      row.created_at,
+      leadDate(row.created_at),
       row.name,
       row.company,
       row.email,
       row.phone,
       row.status,
       row.priority,
-      team.find((member) => member.id === row.assigned_to)?.email ?? "",
-      row.follow_up_at,
+      ownerName(row),
+      leadDate(row.follow_up_at),
       row.message,
       row.internal_notes,
     ]);
+    // The byte-order mark makes Excel read the file as UTF-8 (₹, accents, Hindi names).
     const blob = new Blob(
-      [[header, ...lines].map((line) => line.map(escape).join(",")).join("\n")],
+      ["\uFEFF" + [header, ...lines].map((line) => line.map(escape).join(",")).join("\r\n")],
       {
         type: "text/csv;charset=utf-8",
       },
@@ -2798,14 +2874,34 @@ function Enquiries({
       <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-brand">/ pipeline</p>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">Enquiries</h1>
-        <button
-          type="button"
-          onClick={exportCsv}
-          disabled={!visibleRows.length}
-          className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition hover:border-brand hover:text-brand disabled:opacity-40"
-        >
-          <Download className="h-4 w-4" /> Export CSV
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition hover:border-brand hover:text-brand disabled:opacity-40"
+          >
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Refresh
+          </button>
+          <button
+            type="button"
+            onClick={copyAllLeads}
+            disabled={!visibleRows.length}
+            title="Copy the leads shown below, ready to paste into Excel or Google Sheets"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition hover:border-brand hover:text-brand disabled:opacity-40"
+          >
+            <Copy className="h-4 w-4" /> Copy all
+          </button>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={!visibleRows.length}
+            title="Download the leads shown below as a spreadsheet file (opens in Excel)"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition hover:border-brand hover:text-brand disabled:opacity-40"
+          >
+            <Download className="h-4 w-4" /> Download Excel
+          </button>
+        </div>
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Review incoming opportunities and move each conversation through the sales pipeline.
@@ -2910,9 +3006,17 @@ function Enquiries({
                 {r.company && <span className="text-sm text-muted-foreground">· {r.company}</span>}
                 <button
                   type="button"
+                  onClick={() => void copyText(leadText(r), "Lead details")}
+                  aria-label={`Copy lead details for ${r.name}`}
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand"
+                >
+                  <Copy className="h-3 w-3" /> Copy
+                </button>
+                <button
+                  type="button"
                   onClick={() => setEditingContact(editingContact === r.id ? null : r.id)}
                   aria-expanded={editingContact === r.id}
-                  className="ml-auto rounded-full border border-border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand"
+                  className="rounded-full border border-border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand"
                 >
                   {editingContact === r.id ? "Close" : "Edit details"}
                 </button>
