@@ -131,6 +131,7 @@ function ContactPage() {
             <EnquiryForm
               heading={machine ? "Enquire about this machine" : undefined}
               initialMessage={initialMessage}
+              contactEmail={global.primary_email || GLOBAL_DEFAULTS.primary_email}
             />
           </div>
 
@@ -282,6 +283,7 @@ function ContactPage() {
             <EnquiryForm
               heading={machine ? "Enquire about this machine" : undefined}
               initialMessage={initialMessage}
+              contactEmail={global.primary_email || GLOBAL_DEFAULTS.primary_email}
             />
           </div>
           </div>

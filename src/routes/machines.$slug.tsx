@@ -390,9 +390,9 @@ function MachineDetail() {
       </nav>
 
       {division === "casting" && (
-        <div className="border-b border-border bg-background/92 px-5 py-5 sm:px-8">
+        <div className="border-b border-border bg-background/92 px-5 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-7xl space-y-3">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-brand">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-brand sm:text-sm">
               Investment casting process flow
             </p>
             {castingProcessFlow.map((step, stepIndex) => {
@@ -403,13 +403,13 @@ function MachineDetail() {
               return (
                 <div
                   key={step.hash}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-card/50 p-3 sm:flex-row sm:items-center sm:gap-4"
+                  className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card/50 p-4 lg:flex-row lg:items-center lg:gap-6 sm:p-5"
                 >
-                  <div className="flex shrink-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-foreground/85 sm:w-64">
+                  <div className="flex min-w-0 items-start gap-3 font-mono text-xs font-semibold uppercase leading-relaxed tracking-[0.08em] text-foreground lg:w-64 lg:shrink-0 sm:text-sm">
                     <span className="text-brand">{String(stepIndex + 1).padStart(2, "0")}</span>
                     {step.label}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex min-w-0 flex-wrap gap-2">
                     {stepMachines.map((item) => {
                       const isCurrent = item.slug === m.slug;
                       return (
@@ -418,10 +418,10 @@ function MachineDetail() {
                           to="/machines/$slug"
                           params={{ slug: item.slug }}
                           aria-current={isCurrent ? "page" : undefined}
-                          className={`inline-flex items-center rounded-full border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition duration-300 ${
+                          className={`inline-flex min-h-11 max-w-full items-center rounded-2xl border px-4 py-2.5 font-mono text-xs font-medium uppercase leading-relaxed tracking-[0.05em] transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:rounded-full sm:text-[13px] ${
                             isCurrent
                               ? "border-brand/40 bg-brand/10 text-brand shadow-[0_0_24px_-12px_var(--brand)]"
-                              : "border-border text-muted-foreground hover:border-brand/40 hover:text-foreground"
+                              : "border-border text-foreground/80 hover:border-brand/40 hover:text-foreground"
                           }`}
                         >
                           {item.title}

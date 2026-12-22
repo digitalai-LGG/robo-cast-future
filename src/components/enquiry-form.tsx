@@ -47,17 +47,23 @@ function Field({
 export function EnquiryForm({
   heading = "Send us a message",
   initialMessage = "",
+  contactEmail,
 }: {
   heading?: string;
   initialMessage?: string;
+  contactEmail: string;
 }) {
   const send = useServerFn(submitEnquiry);
   const [busy, setBusy] = useState(false);
+  const [fallbackUrl, setFallbackUrl] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
+    setFallbackUrl("");
+    setSubmitted(false);
     setBusy(true);
     try {
       await send({
@@ -71,8 +77,21 @@ export function EnquiryForm({
       });
       toast.success("Thank you — our engineering team will be in touch.");
       form.reset();
+      setSubmitted(true);
     } catch {
       toast.error("We could not send that. Please try email instead.");
+      const body = [
+        "Name: " + fd.get("name"),
+        "Company: " + fd.get("company"),
+        "Email: " + fd.get("email"),
+        "Phone: " + fd.get("phone"),
+        "",
+        "Message:",
+        String(fd.get("message") ?? ""),
+      ].join("\n");
+      setFallbackUrl(
+        `mailto:${contactEmail}?subject=${encodeURIComponent("Website enquiry")}&body=${encodeURIComponent(body)}`,
+      );
     } finally {
       setBusy(false);
     }
@@ -122,6 +141,20 @@ export function EnquiryForm({
           </>
         )}
       </button>
+      {submitted && (
+        <p role="status" className="mt-4 text-sm text-foreground">
+          Your enquiry has been received. Thank you.
+        </p>
+      )}
+      {fallbackUrl && (
+        <p role="alert" className="mt-4 text-sm text-foreground">
+          We could not submit your enquiry. Your details are still in the form.{" "}
+          <a className="font-semibold text-brand underline" href={fallbackUrl}>
+            Open your email app to send it to {contactEmail}
+          </a>
+          .
+        </p>
+      )}
     </form>
   );
 }
