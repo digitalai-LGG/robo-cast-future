@@ -4,6 +4,9 @@ export const certification = {
   system: "Quality Management System",
   certificateNumber: "IN260718008",
   validThrough: "17 July 2029",
+  issuer: "LMS Assessments Limited",
+  issuerShort: "LMS",
+  issuerLogo: "/certifications/lms-certification-logo.png",
   document: "/certifications/modtech-iso-9001-2015.pdf",
   preview: "/certifications/modtech-iso-9001-2015-preview.webp",
 } as const;

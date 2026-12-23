@@ -262,11 +262,10 @@ function SiteFooter() {
               title={`View the ${certification.standard} certificate`}
               className="group mt-3 inline-flex max-w-full items-center gap-3 rounded-xl border border-border/70 bg-card/35 p-2 pr-4 transition-colors hover:border-brand/50 hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <span className="relative flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white p-0.5 shadow-sm">
+              <span className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1.5 shadow-sm">
                 <img
-                  src={certification.preview}
-                  alt=""
-                  aria-hidden="true"
+                  src={certification.issuerLogo}
+                  alt={`${certification.issuer} logo`}
                   loading="lazy"
                   className="h-full w-full object-contain"
                 />
@@ -274,10 +273,10 @@ function SiteFooter() {
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
                   <BadgeCheck className="h-4 w-4 shrink-0 text-brand" />
-                  {certification.standard}
+                  {certification.standard} Certified
                 </span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
-                  {certification.system}
+                  {certification.system} · Certified by {certification.issuer}
                 </span>
                 <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
                   Cert. {certification.certificateNumber} · Valid to {certification.validThrough}
