@@ -1971,7 +1971,7 @@ export const upcomingEventsStory: {
     upcomingEventsIntro,
     upcomingEvents.map((event) => `- **${event.title}**: ${event.date}`).join("\n"),
     "Our engineers will be on the floor with investment casting machines, robotic automation cells and turnkey line integration — bring your part drawings and cycle-time targets and we will walk through the options with you.",
-    "[Book a meeting with our team](/contact) ahead of the show, or see the full exhibition calendar on the [blogs hub](/blog#upcoming-events).",
+    "[Book a meeting with our team](/contact) ahead of the show, or see all upcoming events on the [blogs hub](/blog#upcoming-events).",
   ].join("\n\n"),
   image: "/events/gifa-2027-poster.png",
   imageWebp: "/events/gifa-2027-poster.png",

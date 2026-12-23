@@ -366,7 +366,7 @@ function SiteFooter() {
 
       <div className="mx-auto mt-5 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-border/60 pt-4 text-center sm:flex-row sm:text-left">
         <p className="max-w-full break-words font-mono text-[9px] leading-relaxed text-muted-foreground sm:text-[10px]">
-          © {new Date().getFullYear()} Modtech Machine · All rights reserved
+          © {new Date().getFullYear()} Modtech Machines · All rights reserved
         </p>
         <p className="max-w-full break-words font-mono text-[9px] leading-relaxed text-muted-foreground sm:text-right sm:text-[10px]">
           {content.footer_line}
