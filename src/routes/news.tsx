@@ -24,7 +24,6 @@ import {
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import {
   news,
-  exhibitions,
   categoryMeta,
   upcomingEvents,
   upcomingEventsIntro,
@@ -43,7 +42,6 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 
 type PublicNewsItem = (typeof news)[number] & { body?: string };
-type PublicExhibition = (typeof exhibitions)[number];
 type ContentFilter = "all" | "news" | "insights";
 
 type UnifiedStory = {
@@ -98,32 +96,6 @@ async function loadNews(): Promise<PublicNewsItem[]> {
   if (error) throw error;
   const items = mapNewsRows((data ?? []) as Record<string, unknown>[]);
   return items.length > 0 ? items : news;
-}
-
-function mapExhibitionRows(rows: Record<string, unknown>[]): PublicExhibition[] {
-  return rows
-    .filter((item) => item["published"] !== false)
-    .map((item) => ({
-      title: String(item["title"] ?? "Untitled event"),
-      date: String(item["date_label"] ?? ""),
-      location: String(item["location"] ?? ""),
-      image: String(item["image_url"] || automationImages.facility),
-    }));
-}
-
-async function loadExhibitions(): Promise<PublicExhibition[]> {
-  if (DEMO_MODE) {
-    const local = mapExhibitionRows(getDemoRows("exhibitions"));
-    return local.length > 0 ? local : exhibitions;
-  }
-  const { data, error } = await supabase
-    .from("exhibitions")
-    .select("*")
-    .eq("published", true)
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
-  const items = mapExhibitionRows((data ?? []) as Record<string, unknown>[]);
-  return items.length > 0 ? items : exhibitions;
 }
 
 function postToStory(post: BlogPost): UnifiedStory {
@@ -198,14 +170,9 @@ export function BlogsPage() {
     queryKey: ["posts"],
     queryFn: fetchPublishedPosts,
   });
-  const { data: loadedExhibitions } = useQuery({
-    queryKey: ["public-exhibitions"],
-    queryFn: loadExhibitions,
-  });
 
   const newsItems = loadedNews ?? news;
   const posts = useMemo(() => loadedPosts ?? [], [loadedPosts]);
-  const eventItems = loadedExhibitions ?? exhibitions;
   // The 2027 show announcement ships with the build, so it stays on the hub
   // whether or not the CMS already carries a matching row.
   const eventStory = useMemo<UnifiedStory>(
@@ -257,7 +224,6 @@ export function BlogsPage() {
     const sync = () => {
       void queryClient.invalidateQueries({ queryKey: ["public-news"] });
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
-      void queryClient.invalidateQueries({ queryKey: ["public-exhibitions"] });
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -323,11 +289,7 @@ export function BlogsPage() {
             <div className="reveal grid grid-cols-3 gap-3" style={{ animationDelay: "180ms" }}>
               <HeroStat value={newsCount} label="Updates" Icon={Newspaper} />
               <HeroStat value={insightCount} label="Insights" Icon={BookOpen} />
-              <HeroStat
-                value={upcomingEvents.length + eventItems.length}
-                label="Events"
-                Icon={CalendarDays}
-              />
+              <HeroStat value={upcomingEvents.length} label="Events" Icon={CalendarDays} />
             </div>
           </div>
         </div>
@@ -595,46 +557,6 @@ export function BlogsPage() {
               )}
             </DialogContent>
           </Dialog>
-
-          <h3 className="reveal-on-scroll mt-12 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/50">
-            Exhibition calendar
-          </h3>
-
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {eventItems.map((event, index) => (
-              <article
-                key={`${event.title}-${event.date}`}
-                className="reveal-on-scroll group overflow-hidden rounded-2xl border border-foreground/15 bg-card shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand/60"
-                data-reveal-delay={index * 80}
-              >
-                <div className="on-dark relative aspect-[16/10] overflow-hidden bg-carbon-2">
-                  <img
-                    src={event.image}
-                    alt={event.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
-                  <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-carbon/75 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/80 backdrop-blur">
-                    Exhibition
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-bold leading-snug tracking-tight transition group-hover:text-brand">
-                    {event.title}
-                  </h3>
-                  <div className="mt-4 grid gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    <span className="inline-flex items-center gap-2">
-                      <CalendarDays className="h-3.5 w-3.5 text-brand" /> {event.date}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-brand" /> {event.location}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 
