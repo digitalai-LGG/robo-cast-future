@@ -4,6 +4,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { safeAnnouncementUrl, type Announcement } from "@/lib/announcement";
+import { AnnouncementMessage } from "@/components/announcement-message";
 import type { Mode } from "@/content/site-data";
 
 const NAV_ITEMS = [
@@ -581,7 +582,7 @@ function AnnouncementBar({ announcement }: { announcement: Announcement }) {
   const segments = Array.from({ length: 4 }, (_, index) => (
     <span key={index} className="announcement-segment" aria-hidden="true">
       <span className="announcement-signal" />
-      {message}
+      <AnnouncementMessage message={message} />
     </span>
   ));
 
