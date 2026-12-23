@@ -145,7 +145,7 @@ function rangeCopy(sectionId: ReturnType<typeof machineSection>, exactVariants: 
 export const Route = createFileRoute("/machines/$slug")({
   loader: async ({ params }) => {
     const legacySlug = {
-      "rain-sander": "vertical-sander",
+      "rain-sander": "rotary-rainfall-sander",
       "slurry-tank": "slurry-preparation-tank",
     }[params.slug];
     if (legacySlug) {
