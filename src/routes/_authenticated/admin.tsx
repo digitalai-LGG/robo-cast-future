@@ -54,6 +54,7 @@ import {
 import { BrandLogo } from "@/components/brand-logo";
 import { MarkdownContent } from "@/components/markdown-content";
 import { FieldGalleryEditor } from "@/components/field-gallery-editor";
+import { AnnouncementMessage } from "@/components/announcement-message";
 import {
   parseAboutFieldGallery,
   serializeAboutFieldGallery,
@@ -3688,7 +3689,9 @@ function AnnouncementSettings({ demo }: { demo: boolean }) {
                   {Array.from({ length: 4 }, (_, index) => (
                     <span key={index} className="announcement-segment">
                       <span className="announcement-signal" />
-                      <span>{values.message.trim() || "Your announcement will appear here"}</span>
+                      <AnnouncementMessage
+                        message={values.message.trim() || "Your announcement will appear here"}
+                      />
                       {values.redirect_url.trim() && (
                         <span className="font-semibold text-brand-foreground/75">Explore ↗</span>
                       )}

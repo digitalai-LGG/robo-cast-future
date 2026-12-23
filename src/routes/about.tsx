@@ -28,6 +28,7 @@ import { stats } from "@/content/site-data";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import { isAboutPhotoUrl, parseAboutFieldGallery } from "@/lib/about-field-gallery";
 import { useSiteContent } from "@/lib/site-content";
+import { certification } from "@/content/certification";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -132,15 +133,6 @@ const servedIndustries = [
     desc: "Wear-resistant cast components for demanding field use.",
   },
 ];
-
-const certification = {
-  standard: "ISO 9001:2015",
-  system: "Quality Management System",
-  certificateNumber: "IN260718008",
-  validThrough: "17 July 2029",
-  document: "/certifications/modtech-iso-9001-2015.pdf",
-  preview: "/certifications/modtech-iso-9001-2015-preview.webp",
-} as const;
 
 function IndustryCard({
   industry,

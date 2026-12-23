@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
+  BadgeCheck,
   Bot,
   ChevronDown,
   Facebook,
@@ -18,6 +19,7 @@ import { SiteHeader } from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { useSiteContent } from "@/lib/site-content";
 import { companyContact } from "@/content/automation-data";
+import { certification } from "@/content/certification";
 import { fetchPublicAnnouncement, isAnnouncementActive } from "@/lib/announcement";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
@@ -248,7 +250,42 @@ function SiteFooter() {
               </div>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-4">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">
+              Certified company
+            </p>
+            <a
+              href={certification.document}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open the Modtech ${certification.standard} certificate PDF`}
+              title={`View the ${certification.standard} certificate`}
+              className="group mt-3 inline-flex max-w-full items-center gap-3 rounded-xl border border-border/70 bg-card/35 p-2 pr-4 transition-colors hover:border-brand/50 hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <span className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1.5 shadow-sm">
+                <img
+                  src={certification.issuerLogo}
+                  alt={`${certification.issuer} logo`}
+                  loading="lazy"
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-brand" />
+                  {certification.standard} Certified
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                  {certification.system} · Certified by {certification.issuer}
+                </span>
+                <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                  Cert. {certification.certificateNumber} · Valid to {certification.validThrough}
+                </span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
+            </a>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             {socials.map((s) => (
               <a
                 key={s.label}
