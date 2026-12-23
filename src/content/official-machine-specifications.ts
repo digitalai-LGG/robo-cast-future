@@ -20,6 +20,9 @@ const publishedProductPageNote =
 const castingMasterNote =
   "Configuration and options are transcribed from the supplied MODTECH Casting Machines Master document. Final dimensions, capacities and included features are confirmed against the approved project datasheet.";
 
+const shellRoomNote =
+  "Configuration and options are taken from the supplied Modtech shell-room product documents. Final dimensions, capacities and included features are confirmed against the approved project datasheet.";
+
 const table = (
   title: string,
   columns: string[],
@@ -610,6 +613,102 @@ export const officialMachineSpecifications: Record<string, MachineSpecificationT
       ],
       undefined,
       castingMasterNote,
+    ),
+  ],
+  "dust-extraction-system": [
+    table(
+      "Documented configuration and options",
+      ["Dust extraction system"],
+      [
+        ["Filtration", "High-efficiency filter cartridges"],
+        ["Filter cleaning", "Integrated pulse-jet cleaning"],
+        ["Connection", "Hoods, canopies or dust shields per station"],
+        ["Connected equipment", "Rainfall sanders, vertical sanders, fluidized beds"],
+        ["Stations", "Single or multiple process stations"],
+        ["Zone control", "Automatic zone dampers available"],
+        ["Ductwork", "Compact design with minimal ductwork"],
+        ["Duty", "Continuous operation, low maintenance"],
+      ],
+      undefined,
+      shellRoomNote,
+    ),
+  ],
+  "enclosed-drying-cabinet": [
+    table(
+      "Documented configuration and options",
+      ["Enclosed drying cabinet"],
+      [
+        ["Panel core", "Rigid closed insulated core"],
+        ["Panel skins", "Hot-galvanised, coated steel inside and outside"],
+        ["Joints", "Sealed interlocking, airtight construction"],
+        ["Structure", "Rigid supporting framework, modular panels"],
+        ["Insulation", "Thermal and acoustic"],
+        ["Climate", "Supports precise temperature and RH control"],
+        ["Access", "Access doors, viewing and inspection windows available"],
+        ["Lighting", "Integrated lighting available"],
+        ["Finish", "Cleanroom-compatible finishes available"],
+        ["Sizes", "Custom wall thicknesses and panel heights"],
+      ],
+      undefined,
+      shellRoomNote,
+    ),
+  ],
+  "environmental-control-system": [
+    table(
+      "Documented configuration and options",
+      ["Environmental control system"],
+      [
+        ["Control", "PID with self-learning algorithm"],
+        ["Parameters", "Independent temperature and relative humidity"],
+        ["Conditioning", "Heating, cooling, humidification, dehumidification"],
+        ["Monitoring", "Continuous ambient monitoring"],
+        ["Alarms", "Out-of-range alarms; SMS and email notifications available"],
+        ["Automation", "PLC control and HMI with recipe management available"],
+        ["Data", "Data logging and historical trends available"],
+        ["Connectivity", "SCADA / Industry 4.0 integration, remote diagnostics"],
+        ["Sensors", "Redundant sensors for critical applications available"],
+        ["Shell rooms", "Manual and automated"],
+      ],
+      undefined,
+      shellRoomNote,
+    ),
+  ],
+  "mappek-shell-management-system": [
+    table(
+      "Documented functions and options",
+      ["M∫ppëk shell management system"],
+      [
+        ["Shell quality", "Real-time monitoring and individual shell weighing"],
+        ["Traceability", "Out-of-limit detection and part-specific quality reports"],
+        ["Diagnostics", "I/O status, event history, fault logging, maintenance alerts"],
+        ["Operating modes", "Batch, manual, automatic and priority handling"],
+        ["Cells", "Single and multi-cell shell rooms with load balancing"],
+        ["Recipes", "Part-specific shell recipe creation and editing"],
+        ["Interfaces", "Robots, conveyors, sanders, fluidized beds, ECS, drying rooms"],
+        ["Access", "Role-based user privileges"],
+        ["Data export", "CSV and Excel"],
+        ["Options", "Slurry monitoring, shell weighing, Industry 4.0, remote diagnostics"],
+      ],
+      undefined,
+      shellRoomNote,
+    ),
+  ],
+  "power-mixers-and-controls": [
+    table(
+      "Documented configuration and options",
+      ["Power mixers and controls"],
+      [
+        ["Drive", "Heavy-duty direct drive, no reduction gearbox"],
+        ["Mixing modes", "High-shear, high-flow or gentle hold mixing"],
+        ["Impellers", "Stainless steel, investment-cast or engineering plastic"],
+        ["Mounting", "Adjustable support and pivoting brackets"],
+        ["Speed control", "DOL fixed speed, VFD analogue or programmable digital"],
+        ["Programming", "Mixing cycles, acceleration / deceleration, dual presets"],
+        ["Control panel", "Freestanding or wall-mounted"],
+        ["Indication", "Digital displays and indicators available"],
+      ],
+      undefined,
+      shellRoomNote,
     ),
   ],
 };
