@@ -535,6 +535,51 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
+  /* Key words in the announcement: intro is quieter, event names sit in dark
+     chips and dates in light outlined pills, so the eye lands on what and when. */
+  .announcement-message {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .announcement-intro {
+    font-weight: 600;
+    opacity: 0.78;
+  }
+  .announcement-event {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.6rem;
+    border-radius: 0.3rem;
+    background: #04140f;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 14%),
+      0 4px 12px -6px rgb(0 0 0 / 55%);
+  }
+  .announcement-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--announcement-foreground) 38%, transparent);
+    background: rgb(255 255 255 / 30%);
+    color: var(--announcement-foreground);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .announcement-separator {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: none;
+    margin-inline: 0.5rem;
+    background: var(--announcement-foreground);
+    opacity: 0.55;
+    transform: rotate(45deg);
+  }
   .announcement-signal {
     width: 0.38rem;
     height: 0.38rem;
@@ -558,6 +603,23 @@
       padding-inline: 1rem;
       font-size: 0.6rem;
       letter-spacing: 0.07em;
+    }
+    .announcement-message {
+      gap: 0.4rem;
+    }
+    .announcement-event {
+      padding: 0.12rem 0.4rem;
+      letter-spacing: 0.06em;
+    }
+    .announcement-date {
+      padding: 0.08rem 0.4rem;
+      letter-spacing: 0.04em;
+    }
+    .announcement-date svg {
+      display: none;
+    }
+    .announcement-separator {
+      margin-inline: 0.3rem;
     }
   }
   .blink-dot {
