@@ -2,12 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Bot, Factory } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
-import { YouTubeBackground } from "@/components/youtube-background";
+import { BackgroundVideo } from "@/components/background-video";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import { divisions, functionalities, machineDivision, type Mode } from "@/content/site-data";
 import { divisionVideoPreconnect, divisionVideos } from "@/content/division-media";
-import { automationImages } from "@/content/automation-data";
-import { useSiteContent } from "@/lib/site-content";
+import { lines, useSiteContent } from "@/lib/site-content";
 import { fetchPublishedMachines } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/divisions")({
@@ -38,6 +37,9 @@ const divisionIcons = {
 function DivisionsPage() {
   useRevealOnScroll();
   const content = useSiteContent("divisions");
+  const media = useSiteContent("media_videos");
+  const castingText = useSiteContent("division_casting");
+  const roboticsText = useSiteContent("division_robotics");
   const description = content.description.startsWith("Each division ships a complete portfolio")
     ? "Choose a division to see its machines and systems."
     : content.description;
@@ -52,7 +54,7 @@ function DivisionsPage() {
       <section className="division-hero on-dark relative isolate overflow-hidden bg-carbon px-5 py-10 sm:px-8 sm:py-14">
         <div className="pointer-events-none absolute inset-0 -z-20">
           <img
-            src={automationImages.palletizingCell}
+            src={media.divisions_hero_image}
             alt=""
             aria-hidden
             className="h-full w-full object-cover opacity-20"
@@ -95,6 +97,10 @@ function DivisionsPage() {
               const mode = division.category as Mode;
               const Icon = divisionIcons[mode];
               const backgroundVideo = divisionVideos[mode];
+              const text = mode === "casting" ? castingText : roboticsText;
+              const title = text.name || division.title;
+              const points = lines(text.divisions_points);
+              const capabilityList = points.length > 0 ? points : division.points;
               const machineCount = machines.filter(
                 (machine) => machineDivision(machine) === mode,
               ).length;
@@ -104,7 +110,7 @@ function DivisionsPage() {
                   key={division.code}
                   to="/machines"
                   search={{ division: mode }}
-                  aria-label={`Open all ${division.title} machines`}
+                  aria-label={`Open all ${title} machines`}
                   className="division-choice-card on-dark reveal-on-scroll group relative isolate flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:rounded-[1.75rem] sm:focus-visible:ring-offset-4 lg:min-h-[34rem]"
                   data-reveal-delay={index * 140}
                 >
@@ -114,14 +120,14 @@ function DivisionsPage() {
                       never visible. From lg the same clip goes back behind the
                       copy, full bleed, exactly as before. */}
                   <div className="relative z-0 aspect-video w-full overflow-hidden border-b border-white/10 lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:border-b-0">
-                    <YouTubeBackground
-                      videoId={backgroundVideo.videoId}
+                    <BackgroundVideo
+                      video={media[`${mode}_video`]}
                       title={backgroundVideo.title}
                       className="division-choice-media"
-                      fallbackImageSrc={division.image}
+                      posterSrc={media[`${mode}_division_image`] || division.image}
                       fallbackClassName="bg-carbon"
                       fallbackImageClassName="object-cover scale-[1.04] blur-[0.5px]"
-                      startAt={backgroundVideo.startAt}
+                      startAt={media[`${mode}_video_start`]}
                       // Full strength where the video is the subject; dimmed
                       // on desktop, where the headline sits on top of it.
                       playingClassName="opacity-100 lg:opacity-80"
@@ -143,17 +149,17 @@ function DivisionsPage() {
 
                     <div>
                       <h3 className="max-w-lg font-display text-[1.7rem] font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                        {division.title}
+                        {title}
                       </h3>
                       <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-white/70 sm:mt-4 sm:text-base">
-                        {division.description}
+                        {text.divisions_description || division.description}
                       </p>
 
                       <ul
                         className="mt-4 flex flex-wrap gap-2 sm:mt-6"
-                        aria-label={`${division.title} capabilities`}
+                        aria-label={`${title} capabilities`}
                       >
-                        {division.points.slice(0, 4).map((point) => (
+                        {capabilityList.slice(0, 4).map((point) => (
                           <li
                             key={point}
                             className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 backdrop-blur sm:px-3 sm:tracking-[0.14em]"

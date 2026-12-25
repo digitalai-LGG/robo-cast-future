@@ -108,7 +108,8 @@ const defaultPhotos: AboutFieldPhoto[] = [
 ];
 
 export function isAboutPhotoUrl(value: string) {
-  return /^(\/[^/]|https:\/\/[^/]+)/i.test(value.trim());
+  // data:image is only produced by local demo uploads; live uploads return https URLs.
+  return /^(\/[^/]|https:\/\/[^/]+|data:image\/)/i.test(value.trim());
 }
 
 export function parseAboutFieldGallery(content: Record<string, string>): AboutFieldPhoto[] {
@@ -140,8 +141,12 @@ export function parseAboutFieldGallery(content: Record<string, string>): AboutFi
   }));
 }
 
+/** The built-in gallery already has 14 photos, so the limit must stay above that. */
+export const ABOUT_FIELD_GALLERY_MAX = 24;
+
 export function validateAboutFieldGallery(photos: AboutFieldPhoto[]): string | null {
-  if (photos.length > 12) return "Keep the field gallery to 12 images or fewer.";
+  if (photos.length > ABOUT_FIELD_GALLERY_MAX)
+    return `Keep the field gallery to ${ABOUT_FIELD_GALLERY_MAX} images or fewer.`;
   if (new Set(photos.map((photo) => photo.id)).size !== photos.length)
     return "Each field gallery image needs a unique ID.";
   for (const [index, photo] of photos.entries()) {

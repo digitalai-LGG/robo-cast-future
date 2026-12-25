@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DEMO_MODE } from "@/lib/demo-admin";
+import { resolveBundledAsset } from "@/lib/media";
+import { automationImages } from "@/content/automation-data";
+import { categoryMeta, divisions, modeData } from "@/content/site-data";
 
 export type SiteContentField = {
   key: string;
@@ -8,23 +11,120 @@ export type SiteContentField = {
   defaultValue: string;
   multiline?: boolean;
   image?: boolean;
+  /** A YouTube link/id or an uploaded MP4/WebM URL. */
+  video?: boolean;
+  number?: boolean;
+  /** Heading shown above this field in the editor, to group related fields. */
+  section?: string;
+  hint?: string;
 };
 
 export type SiteContentPage = {
   id: string;
   label: string;
   description: string;
-  group: "Main pages" | "Home sections" | "About sections" | "Shared details";
+  group:
+    | "Main pages"
+    | "Divisions"
+    | "Home sections"
+    | "About sections"
+    | "Media"
+    | "Shared details";
   previewPath: string;
   fields: SiteContentField[];
 };
 
 export const SITE_CONTENT_GROUPS: SiteContentPage["group"][] = [
   "Main pages",
+  "Divisions",
   "Home sections",
   "About sections",
+  "Media",
   "Shared details",
 ];
+
+const divisionImage = (category: string) =>
+  divisions.find((division) => division.category === category)?.image ?? "";
+
+const divisionCard = (category: string) =>
+  divisions.find((division) => division.category === category);
+
+function divisionTextPage(
+  mode: "casting" | "robotics",
+  home: { title: string; description: string; points: string[] },
+): SiteContentPage {
+  const card = divisionCard(mode);
+  const label = mode === "casting" ? "Investment Casting" : "Robotics & Automation";
+  return {
+    id: `division_${mode}`,
+    label,
+    description: `Name, descriptions and capability lists for the ${label} division.`,
+    group: "Divisions",
+    previewPath: `/machines?division=${mode}`,
+    fields: [
+      {
+        key: "name",
+        label: "Division name",
+        defaultValue: modeData[mode].label,
+        section: "Everywhere",
+        hint: "Home card title and the Divisions page card.",
+      },
+      {
+        key: "catalogue_name",
+        label: "Catalogue name",
+        defaultValue: categoryMeta[mode].label,
+        hint: "Used in the Machines page heading, e.g. “Robotics machines & systems.”",
+      },
+      {
+        key: "summary",
+        label: "Short description",
+        defaultValue: modeData[mode].description,
+        multiline: true,
+        hint: "Home division card and the Machines page hero.",
+      },
+      {
+        key: "divisions_description",
+        label: "Divisions page description",
+        defaultValue: card?.description ?? "",
+        multiline: true,
+        section: "Divisions page card",
+      },
+      {
+        key: "divisions_points",
+        label: "Capabilities (one per line)",
+        defaultValue: (card?.points ?? []).join("\n"),
+        multiline: true,
+        hint: "The first four are shown on the card.",
+      },
+      {
+        key: "home_title",
+        label: "Section title",
+        defaultValue: home.title,
+        section: "Home page section",
+      },
+      {
+        key: "home_description",
+        label: "Section description",
+        defaultValue: home.description,
+        multiline: true,
+      },
+      {
+        key: "home_points",
+        label: "Bullet points (one per line)",
+        defaultValue: home.points.join("\n"),
+        multiline: true,
+      },
+    ],
+  };
+}
+
+/** Splits a one-per-line admin field into trimmed, non-empty items. */
+export function lines(value: string | undefined) {
+  return (value ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
 
 export const SITE_CONTENT_PAGES: SiteContentPage[] = [
   {
@@ -259,6 +359,159 @@ export const SITE_CONTENT_PAGES: SiteContentPage[] = [
       },
     ],
   },
+  divisionTextPage("casting", {
+    title: "Investment Casting Machinery",
+    description:
+      "Equipment for wax preparation and injection, ceramic shell building and foundry processing, engineered for repeatable production and dependable uptime.",
+    points: [
+      "Wax injectors",
+      "Wax conditioning systems",
+      "Slurry preparation tanks",
+      "Vertical sanders & shelling cells",
+    ],
+  }),
+  divisionTextPage("robotics", {
+    title: "Robotics & Automation",
+    description:
+      "Custom robot cells for packaging, palletizing, pick-and-place and vision inspection, built around each product, process and factory layout.",
+    points: ["Robotic case erecting & packing", "Robotic palletizing", "Pick & place", "Vision systems"],
+  }),
+  {
+    id: "home_media",
+    label: "Home · Images",
+    description: "Division card photos and the large section images on the Home page.",
+    group: "Home sections",
+    previewPath: "/",
+    fields: [
+      {
+        key: "casting_card_image",
+        label: "Investment Casting card image",
+        defaultValue: automationImages.casting,
+        image: true,
+        section: "Division cards (top of Home)",
+      },
+      {
+        key: "robotics_card_image",
+        label: "Robotics & Automation card image",
+        defaultValue: automationImages.roboticCellPhoto,
+        image: true,
+        section: "Division cards (top of Home)",
+      },
+      {
+        key: "casting_section_image",
+        label: "Investment Casting Machinery section image",
+        defaultValue: automationImages.castingMachine,
+        image: true,
+        section: "Division sections",
+      },
+      {
+        key: "robotics_section_image",
+        label: "Robotics & Automation section image",
+        defaultValue: automationImages.roboticCellPhoto,
+        image: true,
+        section: "Division sections",
+      },
+    ],
+  },
+  {
+    id: "media_videos",
+    label: "Background videos",
+    description: "Hero videos and poster images on the Machines, Divisions and About pages.",
+    group: "Media",
+    previewPath: "/divisions",
+    fields: [
+      {
+        key: "casting_video",
+        label: "Investment Casting video",
+        defaultValue: "https://www.youtube.com/watch?v=rArfx6gCAlY",
+        video: true,
+        section: "Investment Casting division",
+        hint: "Plays behind the Casting machines hero and the Divisions card.",
+      },
+      {
+        key: "casting_video_start",
+        label: "Start video at (seconds)",
+        defaultValue: "0",
+        number: true,
+        section: "Investment Casting division",
+        hint: "Skip an intro or title card. Applies to YouTube videos.",
+      },
+      {
+        key: "casting_poster",
+        label: "Machines page poster image",
+        defaultValue: automationImages.castingMachine,
+        image: true,
+        section: "Investment Casting division",
+        hint: "Shown while the video loads, and to visitors who turn off motion.",
+      },
+      {
+        key: "casting_division_image",
+        label: "Divisions page card image",
+        defaultValue: divisionImage("casting"),
+        image: true,
+        section: "Investment Casting division",
+      },
+      {
+        key: "robotics_video",
+        label: "Robotics & Automation video",
+        defaultValue: "https://www.youtube.com/watch?v=bd5fXFXLylE",
+        video: true,
+        section: "Robotics & Automation division",
+        hint: "Plays behind the Robotics machines hero and the Divisions card.",
+      },
+      {
+        key: "robotics_video_start",
+        label: "Start video at (seconds)",
+        defaultValue: "15",
+        number: true,
+        section: "Robotics & Automation division",
+        hint: "Skip an intro or title card. Applies to YouTube videos.",
+      },
+      {
+        key: "robotics_poster",
+        label: "Machines page poster image",
+        defaultValue: automationImages.roboticCellPhoto,
+        image: true,
+        section: "Robotics & Automation division",
+        hint: "Shown while the video loads, and to visitors who turn off motion.",
+      },
+      {
+        key: "robotics_division_image",
+        label: "Divisions page card image",
+        defaultValue: divisionImage("robotics"),
+        image: true,
+        section: "Robotics & Automation division",
+      },
+      {
+        key: "divisions_hero_image",
+        label: "Divisions page header background",
+        defaultValue: automationImages.palletizingCell,
+        image: true,
+        section: "Divisions page",
+      },
+      {
+        key: "about_video",
+        label: "About page hero video",
+        defaultValue: "https://www.youtube.com/watch?v=OVS9l9h-Bbc",
+        video: true,
+        section: "About page",
+      },
+      {
+        key: "about_video_start",
+        label: "Start video at (seconds)",
+        defaultValue: "0",
+        number: true,
+        section: "About page",
+      },
+      {
+        key: "about_poster",
+        label: "About page poster image",
+        defaultValue: "/modtech-about-video-poster.webp",
+        image: true,
+        section: "About page",
+      },
+    ],
+  },
   {
     id: "global",
     label: "Global details",
@@ -327,6 +580,48 @@ export function getDefaultSiteContent(pageId: string) {
   return Object.fromEntries((page?.fields ?? []).map((field) => [field.key, field.defaultValue]));
 }
 
+function isMediaField(field: SiteContentField) {
+  return Boolean(field.image || field.video || field.number);
+}
+
+/**
+ * Media fields store an empty string while they use the built-in default, so a
+ * bundled image keeps working when its hashed URL changes in a new build.
+ */
+function withDefaults(pageId: string, stored: Record<string, string>) {
+  const page = SITE_CONTENT_PAGES.find((item) => item.id === pageId);
+  const values = { ...getDefaultSiteContent(pageId), ...stored };
+  for (const field of page?.fields ?? []) {
+    if (!isMediaField(field)) continue;
+    const value = String(values[field.key] ?? "").trim();
+    values[field.key] = value
+      ? field.image
+        ? resolveBundledAsset(value, [field.defaultValue])
+        : value
+      : field.defaultValue;
+  }
+  return values;
+}
+
+/** The values written to the CMS: defaults of media fields are stored as "". */
+export function siteContentForSave(pageId: string, values: Record<string, string>) {
+  const page = SITE_CONTENT_PAGES.find((item) => item.id === pageId);
+  const next = { ...values };
+  for (const field of page?.fields ?? []) {
+    if (!isMediaField(field)) continue;
+    const value = String(next[field.key] ?? "").trim();
+    next[field.key] = value === field.defaultValue ? "" : value;
+  }
+  return next;
+}
+
+export function isDefaultSiteValue(pageId: string, key: string, value: string) {
+  const field = SITE_CONTENT_PAGES.find((item) => item.id === pageId)?.fields.find(
+    (item) => item.key === key,
+  );
+  return !field || !String(value ?? "").trim() || field.defaultValue === value;
+}
+
 function readAllContent(): Record<string, Record<string, string>> {
   if (typeof window === "undefined") return {};
   try {
@@ -340,7 +635,7 @@ function readAllContent(): Record<string, Record<string, string>> {
 }
 
 export function getSiteContent(pageId: string) {
-  return { ...getDefaultSiteContent(pageId), ...(readAllContent()[pageId] ?? {}) };
+  return withDefaults(pageId, readAllContent()[pageId] ?? {});
 }
 
 function cacheSiteContent(pageId: string, values: Record<string, string>) {
@@ -371,19 +666,20 @@ export async function fetchSiteContent(pageId: string) {
           }),
         )
       : undefined;
-  return { ...getDefaultSiteContent(pageId), ...(remote ?? {}) };
+  return withDefaults(pageId, remote ?? {});
 }
 
 export async function saveSiteContent(pageId: string, values: Record<string, string>) {
+  const stored = siteContentForSave(pageId, values);
   if (!DEMO_MODE) {
     const { data, error } = await supabase
       .from("site_content")
-      .upsert({ page_id: pageId, content: values }, { onConflict: "page_id" })
+      .upsert({ page_id: pageId, content: stored }, { onConflict: "page_id" })
       .select("page_id");
     if (error) throw error;
     if (!data?.length) throw new Error("Page update was not confirmed. Please retry.");
   }
-  cacheSiteContent(pageId, values);
+  cacheSiteContent(pageId, stored);
 }
 
 export function useSiteContent(pageId: string) {
@@ -397,7 +693,7 @@ export function useSiteContent(pageId: string) {
       .then((next) => {
         if (!active) return;
         setContent(next);
-        if (!DEMO_MODE) cacheSiteContent(pageId, next);
+        if (!DEMO_MODE) cacheSiteContent(pageId, siteContentForSave(pageId, next));
       })
       .catch(() => {
         // Keep the bundled defaults or last cached copy when the CMS is unavailable.

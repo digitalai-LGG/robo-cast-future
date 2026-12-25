@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
-import { isAboutPhotoUrl, type AboutFieldPhoto } from "@/lib/about-field-gallery";
+import { ImageField } from "@/components/admin/media-fields";
+import {
+  ABOUT_FIELD_GALLERY_MAX,
+  isAboutPhotoUrl,
+  type AboutFieldPhoto,
+} from "@/lib/about-field-gallery";
 
 type FieldGalleryEditorProps = {
   photos: AboutFieldPhoto[];
@@ -40,7 +45,7 @@ export function FieldGalleryEditor({ photos, onChange }: FieldGalleryEditorProps
         </div>
         <button
           type="button"
-          disabled={photos.length >= 12}
+          disabled={photos.length >= ABOUT_FIELD_GALLERY_MAX}
           onClick={addPhoto}
           className="inline-flex min-h-10 items-center gap-2 rounded-full border border-brand/50 px-4 py-2 text-xs font-semibold text-brand transition hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -104,18 +109,16 @@ export function FieldGalleryEditor({ photos, onChange }: FieldGalleryEditorProps
                         className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-brand"
                       />
                     </label>
-                    <label className="min-w-0 text-xs font-medium">
-                      Image URL or site path
-                      <input
+                    <div className="min-w-0 sm:col-span-2">
+                      <ImageField
+                        label="Photo"
                         value={photo.image_url}
-                        inputMode="url"
-                        placeholder="/gallery/photo.webp or https://..."
-                        onChange={(event) =>
-                          updatePhoto(photo.id, { image_url: event.target.value })
-                        }
-                        className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-brand"
+                        folder="about/field-gallery"
+                        required
+                        hint="Upload a photo or paste a site path / https URL. Landscape works best."
+                        onChange={(url) => updatePhoto(photo.id, { image_url: url })}
                       />
-                    </label>
+                    </div>
                     <label className="min-w-0 text-xs font-medium sm:col-span-2">
                       Image description for accessibility
                       <input

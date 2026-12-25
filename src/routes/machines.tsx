@@ -16,9 +16,9 @@ import {
   type Mode,
   type ProductSection,
 } from "@/content/site-data";
-import { automationImages } from "@/content/automation-data";
-import { YouTubeBackground } from "@/components/youtube-background";
+import { BackgroundVideo } from "@/components/background-video";
 import { divisionVideoPreconnect, divisionVideos } from "@/content/division-media";
+import { useSiteContent } from "@/lib/site-content";
 import { fetchPublishedMachines } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/machines")({
@@ -104,8 +104,12 @@ function MachinesPage() {
 
   const division = activeDivision ?? "casting";
   const divisionContent = modeData[division];
-  const divisionImage =
-    division === "casting" ? automationImages.castingMachine : automationImages.roboticCellPhoto;
+  const media = useSiteContent("media_videos");
+  const castingText = useSiteContent("division_casting");
+  const roboticsText = useSiteContent("division_robotics");
+  const divisionText = division === "casting" ? castingText : roboticsText;
+  const catalogueName = divisionText.catalogue_name || categoryMeta[division].label;
+  const divisionImage = media[`${division}_poster`];
   const divisionVideo = divisionVideos[division];
   const divisionMachines = machines.filter((machine) => machineDivision(machine) === division);
   const sections = catalogueSections
@@ -122,13 +126,13 @@ function MachinesPage() {
         {/* Show a clean machine image while the division video loads, then
             reveal the video once playback is ready. */}
         <div className="relative z-0 aspect-video w-full overflow-hidden border-b border-white/10 lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:border-b-0">
-          <YouTubeBackground
+          <BackgroundVideo
             key={division}
-            videoId={divisionVideo.videoId}
+            video={media[`${division}_video`]}
             title={divisionVideo.title}
-            startAt={divisionVideo.startAt}
+            startAt={media[`${division}_video_start`]}
             priority
-            fallbackImageSrc={divisionImage}
+            posterSrc={divisionImage}
             fallbackImageClassName="object-cover"
             playingClassName="opacity-100"
           />
@@ -155,14 +159,14 @@ function MachinesPage() {
                 className="reveal max-w-4xl break-words pb-2 font-display text-[clamp(2.1rem,5.5vw,5.7rem)] font-bold leading-[1.1] tracking-[-0.035em] drop-shadow-[0_6px_14px_rgba(0,0,0,0.78)] sm:leading-[1.06] sm:tracking-[-0.04em]"
                 style={{ animationDelay: "110ms" }}
               >
-                {categoryMeta[division].label}
+                {catalogueName}
                 <span className="block text-gradient-brand">machines & systems.</span>
               </h1>
               <p
                 className="reveal mt-4 max-w-2xl text-sm leading-relaxed text-foreground/70 drop-shadow-[0_2px_7px_rgba(0,0,0,0.86)] sm:mt-6 sm:text-base lg:text-lg"
                 style={{ animationDelay: "170ms" }}
               >
-                {divisionContent.description}
+                {divisionText.summary || divisionContent.description}
               </p>
             </div>
           </div>
@@ -179,7 +183,7 @@ function MachinesPage() {
               <div>
                 <p className="font-display text-sm font-semibold">Browse by product family</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Every {categoryMeta[division].label.toLowerCase()} product is shown below.
+                  Every {catalogueName.toLowerCase()} product is shown below.
                 </p>
               </div>
             </div>
@@ -195,7 +199,7 @@ function MachinesPage() {
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <section aria-labelledby={`${division}-division-heading`}>
             <h2 id={`${division}-division-heading`} className="sr-only">
-              {categoryMeta[division].label} product catalogue
+              {catalogueName} product catalogue
             </h2>
             <div className="space-y-14 sm:space-y-20">
               {sections.map((section, sectionIndex) => (

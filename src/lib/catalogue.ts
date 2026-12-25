@@ -8,6 +8,8 @@ import {
 } from "@/content/site-data";
 import { DEMO_MODE, getDemoRows } from "@/lib/demo-admin";
 import { supabase } from "@/integrations/supabase/client";
+import { publishedMachineSpecification } from "@/content/official-machine-specifications";
+import { resolveBundledAsset, sameJson } from "@/lib/media";
 
 type ProductRow = Record<string, unknown>;
 
@@ -18,9 +20,36 @@ function stringList(value: unknown, fallback: string[]) {
   return Array.isArray(value) ? value.map(String).filter(Boolean) : fallback;
 }
 
-function galleryImages(value: unknown, fallback: string[]) {
-  const images = stringList(value, fallback);
-  return images.length > 0 ? images : fallback;
+/** Every bundled catalogue image, used to repair saved copies of hashed asset URLs. */
+export const builtInMachineImages: string[] = [
+  ...new Set(functionalities.flatMap((machine) => [machine.image, ...(machine.images ?? [])])),
+];
+
+export function resolveMachineImage(url: string) {
+  return resolveBundledAsset(url, builtInMachineImages);
+}
+
+/** Captions stay aligned with gallery images, so empty entries are kept. */
+function captionList(value: unknown, fallback: string[]) {
+  return Array.isArray(value) && value.length > 0
+    ? value.map((item) => String(item ?? ""))
+    : fallback;
+}
+
+/**
+ * Machines whose specification table is generated from their `specs` list (the
+ * robotics range and single-configuration casting machines). For these, an
+ * edited `specs` list must regenerate the table, or the edit never shows.
+ */
+export function hasGeneratedSpecificationTable(machine: Machine) {
+  return Boolean(
+    machine.officialSourceUrl &&
+    machine.specificationTables?.length &&
+    sameJson(
+      machine.specificationTables,
+      publishedMachineSpecification(machine.specs, machine.officialSourceUrl),
+    ),
+  );
 }
 
 function specifications(value: unknown, fallback: Machine["specs"]) {
@@ -51,7 +80,10 @@ function specificationTables(
             .filter(
               (row): row is Record<string, unknown> => Boolean(row) && typeof row === "object",
             )
-            .map((row) => ({ label: String(row.label ?? ""), values: stringList(row.values, []) }))
+            .map((row) => ({
+              label: String(row.label ?? ""),
+              values: Array.isArray(row.values) ? row.values.map((cell) => String(cell ?? "")) : [],
+            }))
             .filter((row) => row.label && row.values.length > 0)
         : [],
       sourceUrl: item.sourceUrl ? String(item.sourceUrl) : undefined,
@@ -90,11 +122,38 @@ function section(value: unknown, fallback: ProductSection): ProductSection {
 function mergeProduct(row: ProductRow, base?: Machine): Machine {
   const nextCategory = category(row.category ?? base?.category);
   const fallbackImage = base?.image ?? "/productsimg/casting/4-pillar-wax-injector.png";
+  const customImage = row.image_url ? resolveMachineImage(String(row.image_url)) : "";
+  const image = customImage || base?.image || fallbackImage;
+
+  const customGallery = stringList(row.gallery_images, []).map(resolveMachineImage);
+  let images = customGallery.length > 0 ? customGallery : (base?.images ?? []);
+  // A new main image replaces the matching first gallery view, so the detail
+  // page does not keep showing the old photo.
+  if (customGallery.length === 0 && customImage && base?.images && base.images[0] === base.image) {
+    images = [customImage, ...base.images.slice(1)];
+  }
+
+  const specs = specifications(row.specs, base?.specs ?? []);
+  const officialSourceUrl =
+    String(row.official_source_url || base?.officialSourceUrl || "") || undefined;
+  const generatedTable = base ? hasGeneratedSpecificationTable(base) : false;
+  const storedTables = specificationTables(row.specification_tables, undefined);
+  // Older saves copied the generated table into the CMS; treat that copy as unset.
+  const customTables =
+    storedTables && !(generatedTable && sameJson(storedTables, base?.specificationTables))
+      ? storedTables
+      : undefined;
+  const tables =
+    customTables ??
+    (generatedTable && officialSourceUrl
+      ? publishedMachineSpecification(specs, officialSourceUrl)
+      : base?.specificationTables);
+
   return {
     code: String(row.code ?? base?.code ?? "CUSTOM"),
     slug: String(row.slug ?? base?.slug ?? "custom-machine"),
     title: String(row.title ?? base?.title ?? "Custom Machine"),
-    image: String(row.image_url || base?.image || fallbackImage),
+    image,
     desc: String(row.description ?? base?.desc ?? ""),
     category: nextCategory,
     section: section(
@@ -107,32 +166,39 @@ function mergeProduct(row: ProductRow, base?: Machine): Machine {
     ),
     tagline: String(row.tagline ?? base?.tagline ?? ""),
     group: base?.group ?? (nextCategory === "casting" ? "wax-automation" : "robotic"),
-    images: galleryImages(row.gallery_images, base?.images ?? []),
+    images,
     highlights: stringList(row.highlights, base?.highlights ?? []),
     applications: stringList(row.applications, base?.applications ?? []),
-    specs: specifications(row.specs, base?.specs ?? []),
-    specificationTables: specificationTables(row.specification_tables, base?.specificationTables),
+    specs,
+    specificationTables: tables,
     specificationStatus: specificationStatus(
       row.specification_status,
       base?.specificationStatus ?? (base ? "verified" : "project-specific"),
     ),
     specificationNote: String(row.specification_note || base?.specificationNote || "") || undefined,
-    galleryCaptions: stringList(row.gallery_captions, base?.galleryCaptions ?? []),
+    galleryCaptions: captionList(
+      row.gallery_captions,
+      customGallery.length > 0 ? [] : (base?.galleryCaptions ?? []),
+    ),
     videos: base?.videos,
-    officialSourceUrl:
-      String(row.official_source_url || base?.officialSourceUrl || "") || undefined,
+    officialSourceUrl,
     datasheetUrl: String(row.datasheet_url || base?.datasheetUrl || "") || undefined,
   };
 }
 
-function mergeCatalogue(rows: ProductRow[]) {
+/**
+ * `hiddenSlugs` lists unpublished product rows. Visitors cannot read those rows,
+ * so without it an unpublished override would leave the built-in machine live.
+ */
+export function mergeCatalogue(rows: ProductRow[], hiddenSlugs: Iterable<string> = []) {
   const overrides = new Map(rows.map((row) => [String(row.slug ?? ""), row]));
+  const hidden = new Set(hiddenSlugs);
   const catalogue: Machine[] = [];
 
   for (const machine of functionalities) {
     const override = overrides.get(machine.slug);
     if (!override) {
-      catalogue.push(machine);
+      if (!hidden.has(machine.slug)) catalogue.push(machine);
       continue;
     }
     overrides.delete(machine.slug);
@@ -157,18 +223,29 @@ export async function fetchPublishedMachines() {
   // serve while the CMS is retried after a short cooldown.
   if (Date.now() < cmsRetryAfter) return functionalities;
 
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("published", true)
-    .order("sort_order", { ascending: true });
+  const [{ data, error }, hiddenResult] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("published", true)
+      .order("sort_order", { ascending: true }),
+    // Added in migration 0018; until it is applied the call fails and nothing is hidden.
+    supabase.rpc("hidden_product_slugs" as never),
+  ]);
   if (error) {
     cmsRetryAfter = Date.now() + CMS_RETRY_DELAY_MS;
     console.warn("Product CMS is unavailable; serving the verified built-in catalogue.", error);
     return functionalities;
   }
   cmsRetryAfter = 0;
-  return mergeCatalogue((data ?? []) as ProductRow[]);
+  const hiddenSlugs = hiddenResult.error
+    ? []
+    : ((hiddenResult.data ?? []) as unknown[]).map((item) =>
+        typeof item === "string"
+          ? item
+          : String((item as Record<string, unknown>)["hidden_product_slugs"] ?? ""),
+      );
+  return mergeCatalogue((data ?? []) as ProductRow[], hiddenSlugs);
 }
 
 export async function fetchPublishedMachine(slug: string) {

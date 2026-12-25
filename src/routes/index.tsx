@@ -5,8 +5,7 @@ import { PresenceMarquee } from "@/components/presence-marquee";
 import { Button } from "@/components/ui/button";
 import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import { modeData, processSteps, type Mode } from "@/content/site-data";
-import { useSiteContent } from "@/lib/site-content";
-import { automationImages } from "@/content/automation-data";
+import { lines, useSiteContent } from "@/lib/site-content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -52,6 +51,11 @@ function HomePage() {
   useRevealOnScroll();
   const content = useSiteContent("home");
   const processContent = useSiteContent("process");
+  const media = useSiteContent("home_media");
+  const castingText = useSiteContent("division_casting");
+  const roboticsText = useSiteContent("division_robotics");
+  const castingPoints = lines(castingText.home_points);
+  const roboticsPoints = lines(roboticsText.home_points);
   // The CMS still holds the retired division-led headline for some sites.
   // Ignore that saved value so the current hero line always wins; a new
   // title typed in the admin panel still comes through unchanged.
@@ -71,8 +75,18 @@ function HomePage() {
 
         <div className="mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pb-14 sm:pt-14 lg:pb-16 lg:pt-20">
           <div className="grid gap-5 sm:gap-6 lg:grid-cols-2 lg:gap-7">
-            <HomeDivisionCard division="casting" />
-            <HomeDivisionCard division="robotics" />
+            <HomeDivisionCard
+              division="casting"
+              image={media.casting_card_image}
+              name={castingText.name}
+              summary={castingText.summary}
+            />
+            <HomeDivisionCard
+              division="robotics"
+              image={media.robotics_card_image}
+              name={roboticsText.name}
+              summary={roboticsText.summary}
+            />
           </div>
 
           <header
@@ -104,32 +118,22 @@ function HomePage() {
 
           <div className="mt-7 space-y-12 sm:mt-12 sm:space-y-20 lg:space-y-24">
             <DivisionChapter
-              title="Investment Casting Machinery"
-              description="Equipment for wax preparation and injection, ceramic shell building and foundry processing, engineered for repeatable production and dependable uptime."
-              image={automationImages.castingMachine}
+              title={castingText.home_title}
+              description={castingText.home_description}
+              image={media.casting_section_image}
               alt="Molten metal investment casting process with ceramic castings"
               division="casting"
               linkLabel="View casting machines"
-              points={[
-                "Wax injectors",
-                "Wax conditioning systems",
-                "Slurry preparation tanks",
-                "Vertical sanders & shelling cells",
-              ]}
+              points={castingPoints}
             />
             <DivisionChapter
-              title="Robotics & Automation"
-              description="Custom robot cells for packaging, palletizing, pick-and-place and vision inspection, built around each product, process and factory layout."
-              image={automationImages.roboticCellPhoto}
+              title={roboticsText.home_title}
+              description={roboticsText.home_description}
+              image={media.robotics_section_image}
               alt="Modtech robotic case erecting cell with a six-axis arm on the factory floor"
               division="robotics"
               linkLabel="Explore automation"
-              points={[
-                "Robotic case erecting & packing",
-                "Robotic palletizing",
-                "Pick & place",
-                "Vision systems",
-              ]}
+              points={roboticsPoints}
               reverse
             />
           </div>
@@ -255,9 +259,19 @@ function HomePage() {
   );
 }
 
-function HomeDivisionCard({ division }: { division: Mode }) {
+function HomeDivisionCard({
+  division,
+  image,
+  name,
+  summary,
+}: {
+  division: Mode;
+  image: string;
+  name: string;
+  summary: string;
+}) {
   const data = modeData[division];
-  const image = division === "casting" ? automationImages.casting : automationImages.roboticCellPhoto;
+  const label = name || data.label;
 
   return (
     <Link
@@ -268,7 +282,7 @@ function HomeDivisionCard({ division }: { division: Mode }) {
       <div className="relative h-48 overflow-hidden sm:h-56 lg:h-64">
         <img
           src={image}
-          alt={data.label}
+          alt={label}
           loading="eager"
           className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.045]"
         />
@@ -282,10 +296,10 @@ function HomeDivisionCard({ division }: { division: Mode }) {
 
       <div className="p-5 sm:p-6 lg:p-7">
         <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-          {data.label}
+          {label}
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {data.description}
+          {summary || data.description}
         </p>
         <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-brand transition group-hover:gap-3">
           Select division <ArrowRight className="h-3.5 w-3.5" />

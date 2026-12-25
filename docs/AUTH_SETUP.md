@@ -60,6 +60,19 @@ not use them.
    through Brevo.
 4. The user enters the code on `/auth`; RLS and the route guard verify role and active status.
 
+### Resending an invitation
+
+**Team & Access > Resend invite** sends a fresh invitation code. Unlike the public sign-in form, it
+reports the real Brevo error to the administrator. If an earlier invite created the login but not the
+role, adding the same email again reuses that account.
+
+### My profile
+
+Every role has **My Profile**: change the display name, and set or change the password. Changing a
+password requires the current password, or a one-time code emailed to the account (for members
+who were invited and never set one). Name and password changes appear in the activity log; the
+password itself is never logged.
+
 ### OTP sign-in
 
 1. The app server checks the existing active profile, rate-limits the request, and asks Supabase to
@@ -93,7 +106,18 @@ SUPABASE_URL=
 SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 BREVO_API_KEY=
+BREVO_SENDER_EMAIL=      # optional: pin a verified sender
+BREVO_SENDER_NAME=       # optional: From name
+SITE_URL=                # optional: link origin in emails (defaults to the site_url setting)
 ```
+
+## Checking Brevo
+
+- **Admin > Email Settings > Email delivery (Brevo)** shows whether the key is present and valid
+  and which verified sender is used. **Send test email to me** sends a real message.
+- From a terminal with the key in `.env`: `npm run test:brevo`.
+- Common failures: the key was created as an SMTP key instead of an API key, IP blocking is on in
+  Brevo (Security > Authorised IPs), or no sender/domain is verified.
 
 Only variables prefixed with `VITE_` are sent to the browser. Never expose the service-role key.
 

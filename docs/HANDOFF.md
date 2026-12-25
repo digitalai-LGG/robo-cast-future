@@ -28,6 +28,20 @@ In the Supabase dashboard, set the production Site URL and redirect URLs, disabl
 set email OTP expiry to 3,600 seconds, create the first Auth user and sign in once to claim the first
 administrator role. See `AUTH_SETUP.md` and `CRM_SETUP.md` in this directory.
 
+## Admin media uploads and activity log
+
+Apply `0016_site_media_storage.sql` (public `site-media` storage bucket for admin image and video
+uploads) and `0017_admin_activity_log.sql` (audit trail of who changed what, and when). Until they are
+applied, uploads show a setup message and the Activity Log tab shows a setup notice; everything else
+keeps working. Admin > Overview > System health shows whether both are ready.
+
+- Website Content > Home · Images: division card and section photos on the Home page.
+- Website Content > Divisions: division names, descriptions and capability lists.
+- Website Content > Background videos: YouTube link or uploaded MP4 plus poster image for the
+  Machines, Divisions and About heroes.
+- Products: main image, gallery (upload, reorder, captions), specifications and model tables.
+- Activity Log (Super Admin only): every create, update and delete with old and new values; export CSV.
+
 ## Images and email logo
 
 - Browser images are bundled from `public/` and `src/assets/` during the build. They do not need a
@@ -50,3 +64,13 @@ password reset, invitation and each staff role from the production domain.
 
 Run `npm run test:catalogue -- https://YOUR-DOMAIN` after deployment to verify every published
 machine page, product image, SEO title, overview, application/specification section and 404 response.
+
+## Migration 0018: profile guard and hidden built-in products
+
+Run `drizzle/migrations/0018_profile_guard_hidden_products.sql` in the Supabase SQL editor.
+
+- Team members can no longer re-activate themselves or change their sign-in email through the
+  "own profile write" policy. Super admins and the app server are unaffected.
+- `hidden_product_slugs()` lets visitors' browsers learn which products are unpublished, so
+  unpublishing a built-in catalogue machine in the admin actually hides it on the website. Until the
+  migration runs, unpublished built-in machines stay visible.

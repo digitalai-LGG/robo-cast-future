@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link, redirect } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
@@ -13,8 +13,18 @@ import {
   startDemoSession,
 } from "@/lib/demo-admin";
 
+type AuthSearch = { mode?: "password" | "code" | "reset"; email?: string };
+
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): AuthSearch => {
+    const mode = search["mode"];
+    const email = typeof search["email"] === "string" ? search["email"].slice(0, 255) : undefined;
+    return {
+      mode: mode === "password" || mode === "code" || mode === "reset" ? mode : undefined,
+      email: email || undefined,
+    };
+  },
   beforeLoad: () => {
     if (DEMO_MODE) {
       throw redirect({ to: "/admin", search: { section: undefined } });
@@ -66,11 +76,14 @@ function authErrorMessage(error: unknown) {
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admin@modtech.com");
-  const [password, setPassword] = useState("Modtech@123");
+  const search = Route.useSearch();
+  const [email, setEmail] = useState(search.email ?? "");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [method, setMethod] = useState<AuthMethod>("password");
+  const [method, setMethod] = useState<AuthMethod>(
+    search.mode === "reset" ? "reset" : search.mode === "code" ? "otp" : "password",
+  );
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
   const [otp, setOtp] = useState("");
@@ -253,7 +266,9 @@ function AuthPage() {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {method === "reset"
             ? "Verify your work email with a one-time code, then choose a new password."
-            : "Secure access for Modtech super admins, content editors and sales teams."}
+            : method === "otp"
+              ? "We will email a one-time code to your work address. New team members sign in this way first."
+              : "Secure access for Modtech super admins, content editors and sales teams."}
         </p>
 
         {DEMO_MODE && (
@@ -270,6 +285,37 @@ function AuthPage() {
             </span>
             <span className="mt-1 block">{DEMO_EMAIL} · Click to fill credentials</span>
           </button>
+        )}
+
+        {!DEMO_MODE && method !== "reset" && (
+          <div
+            role="tablist"
+            aria-label="Sign-in method"
+            className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-border bg-background p-1"
+          >
+            {(
+              [
+                ["password", "Password", KeyRound],
+                ["otp", "Email code", Mail],
+              ] as const
+            ).map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={method === value}
+                disabled={busy}
+                onClick={() => method !== value && changeMethod(value)}
+                className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 font-mono text-[10px] uppercase tracking-wider transition ${
+                  method === value
+                    ? "bg-brand text-brand-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" /> {label}
+              </button>
+            ))}
+          </div>
         )}
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
@@ -355,6 +401,17 @@ function AuthPage() {
                 <p className="mt-2 text-xs text-muted-foreground">
                   Use at least 12 characters with a letter and a number.
                 </p>
+              )}
+              {method === "password" && !DEMO_MODE && (
+                <div className="mt-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() => changeMethod("reset")}
+                    className="text-xs text-muted-foreground underline-offset-4 transition hover:text-brand hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
               )}
             </div>
           )}
@@ -445,7 +502,7 @@ function AuthPage() {
         {!DEMO_MODE && method === "reset" && (
           <button
             type="button"
-            onClick={() => changeMethod("otp")}
+            onClick={() => changeMethod("password")}
             className="mt-4 inline-flex w-full items-center justify-center gap-2 text-xs text-muted-foreground transition hover:text-brand"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in

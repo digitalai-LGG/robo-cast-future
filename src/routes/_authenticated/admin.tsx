@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   AlertTriangle,
+  Bell,
+  ChevronRight,
+  ExternalLink,
+  Film,
+  Images,
+  Layers3,
+  Menu,
   ArrowRight,
   Bold,
   BriefcaseBusiness,
@@ -15,6 +22,7 @@ import {
   FileText,
   Globe2,
   Heading2,
+  History,
   Inbox,
   Italic,
   LayoutDashboard,
@@ -36,6 +44,7 @@ import {
   Trash2,
   Upload,
   UserPlus,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -43,8 +52,13 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/cms";
 import { validateCareerDraft } from "@/lib/career-admin";
-import { assignLead, inviteTeamMember, updateTeamMember } from "@/lib/team.functions";
-import { requestAuthEmail } from "@/lib/auth-email.functions";
+import {
+  assignLead,
+  inviteTeamMember,
+  resendTeamInvite,
+  updateTeamMember,
+} from "@/lib/team.functions";
+import { EmailDeliveryCard, MyProfile } from "@/components/admin/account-panels";
 import {
   DEFAULT_ANNOUNCEMENT,
   isAnnouncementActive,
@@ -55,6 +69,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { MarkdownContent } from "@/components/markdown-content";
 import { FieldGalleryEditor } from "@/components/field-gallery-editor";
 import { AnnouncementMessage } from "@/components/announcement-message";
+import { ActivityLog, RecentActivity } from "@/components/admin/activity-log";
 import {
   parseAboutFieldGallery,
   serializeAboutFieldGallery,
@@ -83,9 +98,20 @@ import {
   productSectionMeta,
   type ProductSection,
 } from "@/content/site-data";
+import { hasGeneratedSpecificationTable, resolveMachineImage } from "@/lib/catalogue";
+import { backgroundVideoSource, isMediaUrl, sameJson } from "@/lib/media";
+import { GalleryField, ImageField, VideoField } from "@/components/admin/media-fields";
+import {
+  cleanSpecRows,
+  cleanSpecTables,
+  SpecListEditor,
+  SpecTablesEditor,
+  toSpecRows,
+  toSpecTables,
+} from "@/components/admin/spec-editors";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { section?: Tab; page?: string } => {
     const section = typeof search.section === "string" ? search.section : undefined;
     const validSections = [
       "overview",
@@ -99,12 +125,18 @@ export const Route = createFileRoute("/_authenticated/admin")({
       "enquiries",
       "team",
       "settings",
+      "activity",
+      "profile",
     ];
-    return { section: validSections.includes(section ?? "") ? (section as Tab) : undefined };
+    const page = typeof search.page === "string" ? search.page : undefined;
+    return {
+      section: validSections.includes(section ?? "") ? (section as Tab) : undefined,
+      page: page && SITE_CONTENT_PAGES.some((item) => item.id === page) ? page : undefined,
+    };
   },
   head: () => ({
     meta: [
-      { title: "Admin — Modtech Machine" },
+      { title: "Admin â€” Modtech Machine" },
       {
         name: "description",
         content:
@@ -132,26 +164,104 @@ type Tab =
   | "careers"
   | "enquiries"
   | "team"
-  | "settings";
+  | "settings"
+  | "activity"
+  | "profile";
 
 const TABS = [
-  { id: "overview", label: "Overview", description: "Dashboard", Icon: LayoutDashboard },
-  { id: "website", label: "Website Content", description: "Pages & section copy", Icon: Globe2 },
+  {
+    id: "overview",
+    label: "Overview",
+    description: "Dashboard",
+    group: "Workspace",
+    Icon: LayoutDashboard,
+  },
+  {
+    id: "website",
+    label: "Website Content",
+    description: "Pages, images, videos & divisions",
+    group: "Website",
+    Icon: Globe2,
+  },
   {
     id: "announcement",
     label: "Announcement Bar",
     description: "Upcoming events moving line",
+    group: "Website",
     Icon: Megaphone,
   },
-  { id: "posts", label: "Blog & Articles", description: "Editorial content", Icon: FileText },
-  { id: "products", label: "Products", description: "Machine catalogue", Icon: Package },
-  { id: "news", label: "Blog Updates", description: "Short updates & resources", Icon: Newspaper },
-  { id: "exhibitions", label: "Exhibitions", description: "Events calendar", Icon: CalendarDays },
-  { id: "careers", label: "Careers", description: "Job openings", Icon: BriefcaseBusiness },
-  { id: "enquiries", label: "Enquiries", description: "Sales leads", Icon: Inbox },
-  { id: "team", label: "Team & Access", description: "People, roles & access", Icon: Users },
-  { id: "settings", label: "Email Settings", description: "Notifications", Icon: Settings2 },
+  {
+    id: "products",
+    label: "Products",
+    description: "Machine catalogue",
+    group: "Catalogue",
+    Icon: Package,
+  },
+  {
+    id: "posts",
+    label: "Blog & Articles",
+    description: "Editorial content",
+    group: "Publishing",
+    Icon: FileText,
+  },
+  {
+    id: "news",
+    label: "Blog Updates",
+    description: "Short updates & resources",
+    group: "Publishing",
+    Icon: Newspaper,
+  },
+  {
+    id: "exhibitions",
+    label: "Exhibitions",
+    description: "Events calendar",
+    group: "Publishing",
+    Icon: CalendarDays,
+  },
+  {
+    id: "careers",
+    label: "Careers",
+    description: "Job openings",
+    group: "Publishing",
+    Icon: BriefcaseBusiness,
+  },
+  { id: "enquiries", label: "Enquiries", description: "Sales leads", group: "Sales", Icon: Inbox },
+  {
+    id: "team",
+    label: "Team & Access",
+    description: "People, roles & access",
+    group: "Administration",
+    Icon: Users,
+  },
+  {
+    id: "settings",
+    label: "Email Settings",
+    description: "Notifications",
+    group: "Administration",
+    Icon: Settings2,
+  },
+  {
+    id: "activity",
+    label: "Activity Log",
+    description: "Who changed what",
+    group: "Administration",
+    Icon: History,
+  },
+  {
+    id: "profile",
+    label: "My Profile",
+    description: "Your name & password",
+    group: "Account",
+    Icon: UserRound,
+  },
 ] as const;
+
+const ROLE_LABELS = {
+  admin: "Super Admin",
+  editor: "Content Editor",
+  sales_manager: "Sales Manager",
+  sales: "Sales Person",
+} as const;
 
 type Row = Record<string, unknown> & { id?: string };
 
@@ -247,11 +357,25 @@ function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
 type FieldDef = {
   key: string;
   label: string;
-  type?: "text" | "textarea" | "richtext" | "number" | "bool" | "list" | "select" | "json";
+  type?:
+    | "text"
+    | "textarea"
+    | "richtext"
+    | "number"
+    | "bool"
+    | "list"
+    | "select"
+    | "json"
+    | "image"
+    | "gallery"
+    | "specs"
+    | "spectables";
   options?: Array<string | { value: string; label: string }>;
   full?: boolean;
   required?: boolean;
   hint?: string;
+  /** Starts a titled group in the editor drawer. */
+  group?: string;
 };
 
 const PRODUCT_DIVISION_OPTIONS = [
@@ -265,12 +389,19 @@ const PRODUCT_SECTION_OPTIONS = (
   >
 ).map(([value, section]) => ({
   value,
-  label: `${section.division === "casting" ? "Casting" : "Robotics"} — ${section.label}`,
+  label: `${section.division === "casting" ? "Casting" : "Robotics"} â€” ${section.label}`,
 }));
 
 type CollectionTab = Exclude<
   Tab,
-  "overview" | "website" | "announcement" | "enquiries" | "team" | "settings"
+  | "overview"
+  | "website"
+  | "announcement"
+  | "enquiries"
+  | "team"
+  | "settings"
+  | "activity"
+  | "profile"
 >;
 
 const SCHEMAS: Record<
@@ -291,7 +422,7 @@ const SCHEMAS: Record<
     titleKey: "title",
     description: "Create long-form insights, articles and case studies for the public blog.",
     fields: [
-      { key: "title", label: "Title", full: true, required: true },
+      { key: "title", label: "Title", full: true, required: true, group: "Article" },
       {
         key: "slug",
         label: "URL slug",
@@ -311,11 +442,18 @@ const SCHEMAS: Record<
         options: ["casting", "automation", "robotics", "company"],
       },
       { key: "author", label: "Author" },
-      { key: "cover_url", label: "Cover image URL", full: true },
+      {
+        key: "cover_url",
+        label: "Cover image",
+        type: "image",
+        full: true,
+        group: "Cover & summary",
+        hint: "Shown on the blog list and at the top of the article.",
+      },
       { key: "excerpt", label: "Short summary", type: "textarea", full: true },
-      { key: "body", label: "Article content", type: "richtext", full: true },
+      { key: "body", label: "Article content", type: "richtext", full: true, group: "Content" },
       { key: "tags", label: "Tags (comma separated)", type: "list", full: true },
-      { key: "pinned", label: "Pinned", type: "bool" },
+      { key: "pinned", label: "Pinned", type: "bool", group: "Publishing" },
       { key: "published", label: "Published", type: "bool" },
     ],
     blank: {
@@ -341,7 +479,13 @@ const SCHEMAS: Record<
     description:
       "Add custom machines or override a built-in catalogue item by using the same URL slug.",
     fields: [
-      { key: "title", label: "Machine name", full: true, required: true },
+      {
+        key: "title",
+        label: "Machine name",
+        full: true,
+        required: true,
+        group: "Basics",
+      },
       { key: "code", label: "Code", required: true },
       { key: "slug", label: "URL slug", required: true },
       {
@@ -357,41 +501,41 @@ const SCHEMAS: Record<
         type: "select",
         options: PRODUCT_SECTION_OPTIONS,
         required: true,
-        full: true,
-        hint: "Controls the section where this product appears on the public Machines page.",
+        hint: "Where this product appears on the public Machines page.",
       },
-      { key: "image_url", label: "Image URL", full: true },
+      {
+        key: "image_url",
+        label: "Main image",
+        type: "image",
+        full: true,
+        group: "Images",
+        hint: "Used on machine cards and listings.",
+      },
       {
         key: "gallery_images",
-        label: "Gallery image URLs (comma separated)",
-        type: "list",
+        label: "Product page gallery",
+        type: "gallery",
         full: true,
-        hint: "Add alternate product views. The primary image stays in Image URL.",
+        hint: "Views shown on the machine's own page.",
       },
-      {
-        key: "gallery_captions",
-        label: "Gallery captions (comma separated)",
-        type: "list",
-        full: true,
-        hint: "Optional captions in the same order as the gallery images.",
-      },
-      { key: "tagline", label: "Tagline", full: true },
+      { key: "tagline", label: "Tagline", full: true, group: "Content" },
       { key: "description", label: "Description", type: "textarea", full: true },
       { key: "highlights", label: "Highlights (comma separated)", type: "list", full: true },
       { key: "applications", label: "Applications (comma separated)", type: "list", full: true },
       {
         key: "specs",
-        label: "Specifications (JSON)",
-        type: "json",
+        label: "Specifications",
+        type: "specs",
         full: true,
-        hint: 'Example: [{"label":"Payload","value":"20 kg"}]',
+        group: "Specifications",
+        hint: "The first four appear as quick specs at the top of the product page.",
       },
       {
         key: "specification_tables",
-        label: "Detailed specification tables (JSON)",
-        type: "json",
+        label: "Model comparison tables",
+        type: "spectables",
         full: true,
-        hint: 'Example: [{"title":"Performance","columns":["Model A"],"rows":[{"label":"Payload","values":["20 kg"]}]}]',
+        hint: "Use a table to compare several models side by side. Without one, the Specifications list is shown as the table.",
       },
       {
         key: "specification_status",
@@ -410,7 +554,12 @@ const SCHEMAS: Record<
         full: true,
         hint: "Explain configuration limits or a source conflict without inventing a value.",
       },
-      { key: "official_source_url", label: "Official source URL", full: true },
+      {
+        key: "official_source_url",
+        label: "Official source URL",
+        full: true,
+        group: "Sources & publishing",
+      },
       { key: "datasheet_url", label: "Approved datasheet URL", full: true },
       { key: "published", label: "Published", type: "bool" },
     ],
@@ -444,7 +593,7 @@ const SCHEMAS: Record<
     titleKey: "title",
     description: "Publish company announcements and resource updates.",
     fields: [
-      { key: "title", label: "Headline", full: true, required: true },
+      { key: "title", label: "Headline", full: true, required: true, group: "Update" },
       { key: "tag", label: "Label" },
       {
         key: "category",
@@ -453,7 +602,7 @@ const SCHEMAS: Record<
         options: ["casting", "automation", "robotics"],
       },
       { key: "date_label", label: "Date text" },
-      { key: "image_url", label: "Image URL", full: true },
+      { key: "image_url", label: "Image", type: "image", full: true, group: "Image & story" },
       { key: "excerpt", label: "Summary", type: "textarea", full: true },
       { key: "body", label: "Full story", type: "richtext", full: true },
       { key: "published", label: "Published", type: "bool" },
@@ -480,7 +629,7 @@ const SCHEMAS: Record<
       { key: "title", label: "Event name", full: true, required: true },
       { key: "date_label", label: "Date text" },
       { key: "location", label: "Location" },
-      { key: "image_url", label: "Image URL", full: true },
+      { key: "image_url", label: "Event image", type: "image", full: true },
       { key: "published", label: "Published", type: "bool" },
     ],
     blank: {
@@ -520,11 +669,32 @@ const SCHEMAS: Record<
   },
 };
 
+function nonEmptyArray(value: unknown): unknown[] | null {
+  return Array.isArray(value) && value.length > 0 ? value : null;
+}
+
 function mergeAdminProductRows(rows: Row[]): Row[] {
   const overrides = new Map(rows.map((row) => [String(row["slug"] ?? ""), row]));
   const builtInRows: Row[] = functionalities.map((machine, index) => {
     const override = overrides.get(machine.slug);
     overrides.delete(machine.slug);
+    const generatedTables = hasGeneratedSpecificationTable(machine);
+    // Generated tables mirror the Specifications list, so the editor shows none
+    // and the public page rebuilds the table from the edited list.
+    const defaultTables = generatedTables ? [] : (machine.specificationTables ?? []);
+    const storedTables = nonEmptyArray(override?.["specification_tables"]);
+    const tables =
+      storedTables && !(generatedTables && sameJson(storedTables, machine.specificationTables))
+        ? storedTables
+        : defaultTables;
+    const storedGallery = nonEmptyArray(override?.["gallery_images"]) as string[] | null;
+    const image = override?.["image_url"]
+      ? resolveMachineImage(String(override["image_url"]))
+      : machine.image;
+    let gallery = storedGallery ? storedGallery.map(resolveMachineImage) : (machine.images ?? []);
+    if (!storedGallery && image !== machine.image && machine.images?.[0] === machine.image) {
+      gallery = [image, ...machine.images.slice(1)];
+    }
     return {
       title: machine.title,
       code: machine.code,
@@ -536,26 +706,26 @@ function mergeAdminProductRows(rows: Row[]): Row[] {
       description: machine.desc,
       highlights: machine.highlights,
       applications: machine.applications,
-      specs: machine.specs,
-      specification_tables: machine.specificationTables ?? [],
       specification_status: machine.specificationStatus ?? "verified",
       specification_note: machine.specificationNote ?? "",
       official_source_url: machine.officialSourceUrl ?? "",
       datasheet_url: machine.datasheetUrl ?? "",
       published: true,
       ...override,
-      image_url: override?.["image_url"] || machine.image,
-      gallery_images:
-        Array.isArray(override?.["gallery_images"]) && override["gallery_images"].length > 0
-          ? override["gallery_images"]
-          : (machine.images ?? []),
+      specs: nonEmptyArray(override?.["specs"]) ?? machine.specs,
+      specification_tables: tables,
+      image_url: image,
+      gallery_images: gallery,
       gallery_captions:
-        Array.isArray(override?.["gallery_captions"]) && override["gallery_captions"].length > 0
-          ? override["gallery_captions"]
-          : (machine.galleryCaptions ?? []),
+        nonEmptyArray(override?.["gallery_captions"]) ??
+        (storedGallery ? [] : (machine.galleryCaptions ?? [])),
       _builtIn: true,
       _hasOverride: Boolean(override),
       _defaultImage: machine.image,
+      _defaultGallery: machine.images ?? [],
+      _defaultCaptions: machine.galleryCaptions ?? [],
+      _defaultSpecs: machine.specs,
+      _defaultTables: defaultTables,
     } satisfies Row;
   });
 
@@ -566,6 +736,7 @@ function mergeAdminProductRows(rows: Row[]): Row[] {
       (row["category"] === "casting" ? "wax-injection-machines" : "flexible-industrial-automation"),
     gallery_images: row["gallery_images"] ?? [],
     gallery_captions: row["gallery_captions"] ?? [],
+    specs: row["specs"] ?? [],
     specification_tables: row["specification_tables"] ?? [],
     specification_status: row["specification_status"] ?? "project-specific",
     specification_note: row["specification_note"] ?? "",
@@ -580,9 +751,31 @@ function mergeAdminProductRows(rows: Row[]): Row[] {
   );
 }
 
+/**
+ * Built-in catalogue values are stored as empty (null / []) while unchanged, so
+ * the public site keeps using the source-controlled copy, including bundled
+ * images whose hashed URLs change with every build.
+ */
+function productPayloadForSave(payload: Row) {
+  if (!payload["_builtIn"]) return payload;
+  const next = { ...payload };
+  if (next["image_url"] === next["_defaultImage"]) next["image_url"] = null;
+  const galleryIsDefault = sameJson(next["gallery_images"], next["_defaultGallery"]);
+  if (galleryIsDefault) next["gallery_images"] = [];
+  if (galleryIsDefault && sameJson(next["gallery_captions"], next["_defaultCaptions"])) {
+    next["gallery_captions"] = [];
+  }
+  if (sameJson(next["specs"], next["_defaultSpecs"])) next["specs"] = [];
+  if (sameJson(next["specification_tables"], next["_defaultTables"])) {
+    next["specification_tables"] = [];
+  }
+  return next;
+}
+
 function AdminPage() {
-  const { section } = Route.useSearch();
+  const { section, page } = Route.useSearch();
   const tab = section ?? "overview";
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, role, demo } = Route.useRouteContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -599,21 +792,124 @@ function AdminPage() {
       "enquiries",
       "team",
       "settings",
+      "activity",
+      "profile",
     ],
-    editor: ["overview", "website", "posts", "products", "news", "exhibitions", "careers"],
-    sales_manager: ["overview", "enquiries", "team"],
-    sales: ["overview", "enquiries"],
+    editor: [
+      "overview",
+      "website",
+      "posts",
+      "products",
+      "news",
+      "exhibitions",
+      "careers",
+      "profile",
+    ],
+    sales_manager: ["overview", "enquiries", "team", "profile"],
+    sales: ["overview", "enquiries", "profile"],
   };
   const allowedTabs = permissions[role];
   const visibleTabs = TABS.filter((item) => allowedTabs.includes(item.id));
   const activeTab = allowedTabs.includes(tab) ? tab : "overview";
 
-  function setTab(nextTab: Tab) {
+  const canSeeLeads = allowedTabs.includes("enquiries");
+  const { data: newLeadCount = 0 } = useQuery({
+    queryKey: ["admin", "new-lead-count", demo],
+    enabled: canSeeLeads,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      if (demo) {
+        return (getDemoRows("enquiries") as EnquiryRow[]).filter((row) => row.status === "new")
+          .length;
+      }
+      const { count, error } = await supabase
+        .from("enquiries")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "new");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  const activeMeta = TABS.find((item) => item.id === activeTab) ?? TABS[0];
+  const { data: displayName } = useQuery({
+    queryKey: ["admin", "display-name", user.id, demo],
+    enabled: !demo,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      return data?.full_name ?? null;
+    },
+  });
+
+  function setTab(nextTab: Tab, nextPage?: string) {
+    setMenuOpen(false);
     void navigate({
       to: "/admin",
-      search: { section: nextTab === "overview" ? undefined : nextTab },
+      search: { section: nextTab === "overview" ? undefined : nextTab, page: nextPage },
     });
   }
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menuOpen]);
+
+  const navigation = (
+    <AdminNavigation
+      tabs={visibleTabs}
+      activeTab={activeTab}
+      onSelect={setTab}
+      badges={{ enquiries: newLeadCount }}
+    />
+  );
+  const accountCard = (
+    <div className="rounded-2xl border border-border bg-background/60 p-3">
+      <button
+        type="button"
+        onClick={() => setTab("profile")}
+        title="Open my profile"
+        className="flex w-full items-center gap-3 rounded-xl p-1 text-left transition hover:bg-secondary/60"
+      >
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/15 font-display text-sm font-bold uppercase text-brand">
+          {(displayName || user.email || "?").slice(0, 1)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs font-semibold">{displayName || user.email}</span>
+          {displayName && (
+            <span className="block truncate text-[11px] text-muted-foreground">{user.email}</span>
+          )}
+          <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-brand">
+            {ROLE_LABELS[role]}
+            {demo ? " Â· demo" : ""}
+          </span>
+        </span>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+      </button>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link
+          to="/"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border px-2 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition hover:border-brand hover:text-brand"
+        >
+          <Eye className="h-3.5 w-3.5" /> Website
+        </Link>
+        <button
+          type="button"
+          onClick={signOut}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border px-2 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition hover:border-destructive hover:text-destructive"
+        >
+          <LogOut className="h-3.5 w-3.5" /> {LOCAL_ADMIN_BYPASS ? "Exit" : "Sign out"}
+        </button>
+      </div>
+    </div>
+  );
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -630,118 +926,204 @@ function AdminPage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-carbon/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[90rem] items-center gap-4 px-5 py-4 sm:px-8">
-          <Link to="/" className="flex items-center gap-3">
+        <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground transition hover:border-brand hover:text-brand lg:hidden"
+            aria-label="Open admin menu"
+            aria-expanded={menuOpen}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <Link to="/" className="flex shrink-0 items-center" aria-label="Modtech website">
             <BrandLogo className="h-7" />
           </Link>
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.28em] text-brand sm:inline">
-            / control centre
-          </span>
-          <div className="ml-auto flex items-center gap-3 sm:gap-4">
-            <ConnectionStatus demo={demo} />
-            <div className="hidden text-right sm:block">
-              <div className="text-xs font-medium text-foreground">{user.email}</div>
-              <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-brand">
-                {role}
-                {demo ? " · local demo" : ""}
-              </div>
-            </div>
+          <nav
+            aria-label="Breadcrumb"
+            className="hidden min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] sm:flex"
+          >
+            <span className="text-border">/</span>
             <button
               type="button"
-              onClick={signOut}
-              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] transition hover:border-brand hover:text-brand"
+              onClick={() => setTab("overview")}
+              className="text-muted-foreground transition hover:text-brand"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              {LOCAL_ADMIN_BYPASS ? "Exit admin" : "Sign out"}
+              Control centre
             </button>
+            {activeTab !== "overview" && (
+              <>
+                <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                <span className="truncate text-brand">{activeMeta.label}</span>
+              </>
+            )}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <ConnectionStatus demo={demo} />
+            {canSeeLeads && newLeadCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setTab("enquiries")}
+                className="relative grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground transition hover:border-brand hover:text-brand"
+                aria-label={`${newLeadCount} new enquiries`}
+                title={`${newLeadCount} new enquiries`}
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-brand px-1 font-mono text-[9px] font-bold text-brand-foreground">
+                  {newLeadCount > 99 ? "99+" : newLeadCount}
+                </span>
+              </button>
+            )}
+            <Link
+              to="/"
+              target="_blank"
+              className="hidden items-center gap-2 rounded-xl border border-border px-3 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand md:inline-flex"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> View site
+            </Link>
           </div>
         </div>
       </header>
 
       {demo && (
         <div className="border-b border-brand/20 bg-brand/5">
-          <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-5 py-2.5 text-xs text-muted-foreground sm:px-8">
+          <div className="flex items-center gap-3 px-4 py-2.5 text-xs text-muted-foreground sm:px-6 lg:px-8">
             <MonitorCog className="h-4 w-4 shrink-0 text-brand" />
             <span>
               <strong className="font-medium text-foreground">Local testing workspace.</strong>{" "}
               Changes stay in this browser and no Supabase requests are made.
             </span>
-            <span className="ml-auto hidden items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-brand sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand shadow-glow" /> Active
-            </span>
           </div>
         </div>
       )}
 
-      <div className="mx-auto grid max-w-[90rem] lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="border-b border-border bg-card/30 p-4 lg:min-h-[calc(100vh-73px)] lg:border-b-0 lg:border-r lg:p-5">
-          <nav
-            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:-mx-5 sm:px-5 lg:sticky lg:top-24 lg:mx-0 lg:grid lg:grid-cols-1 lg:overflow-visible lg:px-0 lg:pb-0"
-            aria-label="Admin sections"
+      <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="hidden border-r border-border bg-card/30 lg:block">
+          <div
+            className={`sticky top-16 flex flex-col gap-3 p-4 ${demo ? "h-[calc(100dvh-6.5rem)]" : "h-[calc(100dvh-4rem)]"}`}
           >
-            {visibleTabs.map(({ id, label, description, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id)}
-                aria-current={activeTab === id ? "page" : undefined}
-                className={`relative flex min-w-max shrink-0 items-center gap-2 overflow-hidden rounded-xl border px-3 py-2.5 text-left transition duration-200 lg:min-w-0 lg:gap-3 lg:py-3 ${
-                  activeTab === id
-                    ? "border-brand/50 bg-brand/10 text-foreground shadow-card"
-                    : "border-transparent text-muted-foreground hover:border-border hover:bg-card hover:text-foreground"
-                }`}
-              >
-                {activeTab === id && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-y-1.5 left-0 hidden w-1 rounded-r-full bg-brand lg:block"
-                  />
-                )}
-                <span
-                  className={`hidden h-8 w-8 shrink-0 place-items-center rounded-lg sm:grid ${activeTab === id ? "bg-brand text-brand-foreground" : "bg-secondary text-muted-foreground"}`}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate font-display text-sm font-semibold">{label}</span>
-                  <span className="hidden truncate text-[11px] text-muted-foreground lg:block">
-                    {description}
-                  </span>
-                </span>
-              </button>
-            ))}
-            <Link
-              to="/"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition hover:border-brand hover:text-brand lg:mt-4 lg:py-3"
-            >
-              <Eye className="h-4 w-4" /> View website
-            </Link>
-          </nav>
+            <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:thin]">
+              {navigation}
+            </div>
+            <div className="shrink-0">{accountCard}</div>
+          </div>
         </aside>
 
-        <section className="relative min-w-0 px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+        {menuOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-carbon/75 backdrop-blur-sm lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin menu"
+            onMouseDown={(event) => {
+              if (event.currentTarget === event.target) setMenuOpen(false);
+            }}
+          >
+            <div className="flex h-dvh w-[19rem] max-w-[85vw] flex-col gap-4 overflow-y-auto border-r border-border bg-background p-4 shadow-deep">
+              <div className="flex items-center justify-between">
+                <BrandLogo className="h-6" />
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-border transition hover:border-brand hover:text-brand"
+                  aria-label="Close admin menu"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1">{navigation}</div>
+              {accountCard}
+            </div>
+          </div>
+        )}
+
+        <section className="relative min-w-0 px-4 py-7 sm:px-6 sm:py-9 lg:px-10">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10 bg-grid bg-grid-fade opacity-[0.07]"
           />
-          {activeTab === "overview" ? (
-            <DashboardOverview demo={demo} onNavigate={setTab} role={role} />
-          ) : activeTab === "website" ? (
-            <WebsiteContent demo={demo} />
-          ) : activeTab === "announcement" ? (
-            <AnnouncementSettings demo={demo} />
-          ) : activeTab === "enquiries" ? (
-            <Enquiries demo={demo} role={role} userId={user.id} />
-          ) : activeTab === "team" ? (
-            <Team demo={demo} role={role} userId={user.id} />
-          ) : activeTab === "settings" ? (
-            <Settings demo={demo} />
-          ) : (
-            <Collection key={activeTab} demo={demo} tab={activeTab} />
-          )}
+          <div className="mx-auto max-w-7xl">
+            {activeTab === "overview" ? (
+              <DashboardOverview demo={demo} onNavigate={setTab} role={role} />
+            ) : activeTab === "website" ? (
+              <WebsiteContent key={page ?? "website"} demo={demo} initialPage={page} />
+            ) : activeTab === "announcement" ? (
+              <AnnouncementSettings demo={demo} />
+            ) : activeTab === "enquiries" ? (
+              <Enquiries demo={demo} role={role} userId={user.id} />
+            ) : activeTab === "team" ? (
+              <Team demo={demo} role={role} userId={user.id} />
+            ) : activeTab === "settings" ? (
+              <Settings demo={demo} />
+            ) : activeTab === "activity" ? (
+              <ActivityLog demo={demo} />
+            ) : activeTab === "profile" ? (
+              <MyProfile demo={demo} role={role} user={user} />
+            ) : (
+              <Collection key={activeTab} demo={demo} tab={activeTab} />
+            )}
+          </div>
         </section>
       </div>
     </main>
+  );
+}
+
+function AdminNavigation({
+  tabs,
+  activeTab,
+  onSelect,
+  badges,
+}: {
+  tabs: ReadonlyArray<(typeof TABS)[number]>;
+  activeTab: Tab;
+  onSelect: (tab: Tab) => void;
+  badges: Partial<Record<Tab, number>>;
+}) {
+  const groups = [...new Set(tabs.map((item) => item.group))];
+  return (
+    <nav aria-label="Admin sections" className="space-y-4">
+      {groups.map((group) => (
+        <div key={group}>
+          <p className="mb-1.5 px-3 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground/80">
+            {group}
+          </p>
+          <ul className="space-y-0.5">
+            {tabs
+              .filter((item) => item.group === group)
+              .map(({ id, label, description, Icon }) => {
+                const active = activeTab === id;
+                const badge = badges[id] ?? 0;
+                return (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(id)}
+                      aria-current={active ? "page" : undefined}
+                      title={description}
+                      className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition ${
+                        active
+                          ? "bg-brand/10 font-semibold text-foreground shadow-[inset_3px_0_0_var(--brand)]"
+                          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition ${active ? "text-brand" : "text-muted-foreground group-hover:text-foreground"}`}
+                      />
+                      <span className="min-w-0 flex-1 truncate">{label}</span>
+                      {badge > 0 && (
+                        <span className="rounded-full bg-brand px-1.5 py-0.5 font-mono text-[9px] font-bold text-brand-foreground">
+                          {badge > 99 ? "99+" : badge}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -793,7 +1175,7 @@ function ConnectionStatus({ demo }: { demo: boolean }) {
           ? `Supabase responded in ${data?.latency}ms`
           : state === "offline"
             ? "Supabase could not be reached. Saving will fail until it recovers."
-            : "Checking the Supabase connection…"
+            : "Checking the Supabase connectionâ€¦"
       }
       className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] md:inline-flex ${tone}`}
     >
@@ -817,7 +1199,7 @@ function DashboardOverview({
   role,
 }: {
   demo: boolean;
-  onNavigate: (tab: Tab) => void;
+  onNavigate: (tab: Tab, page?: string) => void;
   role: "admin" | "editor" | "sales_manager" | "sales";
 }) {
   const { data, isLoading, error, refetch, isFetching } = useQuery({
@@ -860,7 +1242,7 @@ function DashboardOverview({
           .order("created_at", { ascending: false }),
       ]);
       // One unavailable table (for example a migration that has not been applied yet)
-      // must not blank the whole dashboard — report it instead.
+      // must not blank the whole dashboard â€” report it instead.
       const unavailable = (
         [
           ["Blog & articles", posts.error],
@@ -964,7 +1346,87 @@ function DashboardOverview({
         </div>
       </div>
 
-      <AdminHealth role={role} demo={demo} />
+      {!salesWorkspace && (
+        <section aria-labelledby="quick-actions-title" className="mt-8">
+          <h2
+            id="quick-actions-title"
+            className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground"
+          >
+            Quick actions
+          </h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {(
+              [
+                {
+                  title: "Home page images",
+                  text: "Division cards and section photos",
+                  Icon: Images,
+                  go: () => onNavigate("website", "home_media"),
+                },
+                {
+                  title: "Background videos",
+                  text: "Machines, Divisions & About heroes",
+                  Icon: Film,
+                  go: () => onNavigate("website", "media_videos"),
+                },
+                {
+                  title: "Division text",
+                  text: "Names, descriptions & capabilities",
+                  Icon: Layers3,
+                  go: () => onNavigate("website", "division_casting"),
+                },
+                {
+                  title: "Products & specs",
+                  text: "Images, gallery and specifications",
+                  Icon: Package,
+                  go: () => onNavigate("products"),
+                },
+                {
+                  title: "Blog & articles",
+                  text: "Write, upload cover, publish",
+                  Icon: FileText,
+                  go: () => onNavigate("posts"),
+                },
+                ...(role === "admin"
+                  ? [
+                      {
+                        title: "Announcement bar",
+                        text: "Upcoming events line",
+                        Icon: Megaphone,
+                        go: () => onNavigate("announcement"),
+                      },
+                    ]
+                  : [
+                      {
+                        title: "Blog updates",
+                        text: "Short news & resources",
+                        Icon: Newspaper,
+                        go: () => onNavigate("news"),
+                      },
+                    ]),
+              ] as const
+            ).map(({ title, text, Icon, go }) => (
+              <button
+                key={title}
+                type="button"
+                onClick={go}
+                className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:border-brand/60"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-brand-foreground">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-sm font-semibold">{title}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {text}
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-brand" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {isLoading ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -990,7 +1452,7 @@ function DashboardOverview({
               </p>
             </div>
           )}
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {cards.map(({ tab, label, value, published, Icon }) => (
               <button
                 key={tab}
@@ -1021,14 +1483,14 @@ function DashboardOverview({
                   />
                 </div>
                 <div className="relative mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                  {published} published · {value - published} drafts
+                  {published} published Â· {value - published} drafts
                 </div>
               </button>
             ))}
           </div>
 
           <div
-            className={`mt-8 grid gap-6 ${cards.length ? "xl:grid-cols-[1.2fr_0.8fr]" : "grid-cols-1"}`}
+            className={`mt-8 grid gap-6 ${role === "admin" && !demo ? "xl:grid-cols-2" : "grid-cols-1"}`}
           >
             <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
               <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -1060,10 +1522,10 @@ function DashboardOverview({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">
                         {item.name}
-                        {item.company ? ` · ${item.company}` : ""}
+                        {item.company ? ` Â· ${item.company}` : ""}
                       </span>
                       <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                        {new Date(item.created_at).toLocaleDateString("en-GB")} · {item.status}
+                        {new Date(item.created_at).toLocaleDateString("en-GB")} Â· {item.status}
                       </span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -1077,33 +1539,14 @@ function DashboardOverview({
               </div>
             </section>
 
-            {cards.length > 0 && (
-              <section className="rounded-2xl border border-border bg-carbon p-6 shadow-card">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-brand">
-                  / quick actions
-                </p>
-                <h2 className="mt-3 font-display text-2xl font-bold">Publish something new.</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Jump directly into the content area you need.
-                </p>
-                <div className="mt-6 grid gap-2">
-                  {cards.slice(0, 3).map(({ tab, label, Icon }) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => onNavigate(tab)}
-                      className="flex items-center gap-3 rounded-xl border border-border bg-card/50 px-4 py-3 text-left text-sm transition hover:border-brand/60 hover:text-brand"
-                    >
-                      <Icon className="h-4 w-4" /> Manage {label.toLowerCase()}{" "}
-                      <Plus className="ml-auto h-3.5 w-3.5" />
-                    </button>
-                  ))}
-                </div>
-              </section>
+            {role === "admin" && !demo && (
+              <RecentActivity onViewAll={() => onNavigate("activity")} />
             )}
           </div>
         </>
       )}
+
+      <AdminHealth role={role} demo={demo} />
     </div>
   );
 }
@@ -1122,9 +1565,12 @@ const HEALTH_TABLES: Record<
     { table: "exhibitions", label: "Exhibitions" },
     { table: "career_vacancies", label: "Careers" },
     { table: "enquiries", label: "Enquiries" },
+    { table: "admin_activity_log", label: "Activity log" },
+    { table: "storage:site-media", label: "Media uploads" },
   ],
   editor: [
     { table: "site_content", label: "Website content", column: "page_id" },
+    { table: "storage:site-media", label: "Media uploads" },
     { table: "blog_posts", label: "Blog & articles" },
     { table: "products", label: "Products" },
     { table: "news_items", label: "News" },
@@ -1150,10 +1596,12 @@ function AdminHealth({
       const results = await Promise.all(
         checks.map(async (check) => {
           const startedAt = Date.now();
-          const { error } = await supabase
-            .from(check.table as never)
-            .select(check.column ?? "id")
-            .limit(1);
+          const { error } = check.table.startsWith("storage:")
+            ? await supabase.storage.from(check.table.slice(8)).list("", { limit: 1 })
+            : await supabase
+                .from(check.table as never)
+                .select(check.column ?? "id")
+                .limit(1);
           return {
             ...check,
             ok: !error,
@@ -1185,14 +1633,25 @@ function AdminHealth({
   const healthy = !isLoading && data?.length === checks.length && failed.length === 0;
 
   return (
-    <section className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5" aria-labelledby="health-title">
+    <section
+      className="mt-8 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5"
+      aria-labelledby="health-title"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-brand" />
-            <h2 id="health-title" className="font-display text-base font-bold">System health</h2>
-            <span className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase tracking-wider ${healthy ? "border-brand/30 bg-brand/5 text-brand" : "border-amber/40 bg-amber/10 text-amber"}`}>
-              {isLoading ? "Checking" : healthy ? "All checks passed" : `${failed.length} needs attention`}
+            <h2 id="health-title" className="font-display text-base font-bold">
+              System health
+            </h2>
+            <span
+              className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase tracking-wider ${healthy ? "border-brand/30 bg-brand/5 text-brand" : "border-amber/40 bg-amber/10 text-amber"}`}
+            >
+              {isLoading
+                ? "Checking"
+                : healthy
+                  ? "All checks passed"
+                  : `${failed.length} needs attention`}
             </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -1208,27 +1667,35 @@ function AdminHealth({
         </button>
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {(data ?? checks.map((check) => ({ ...check, ok: false, latency: 0, message: "Checking" }))).map((check) => (
-          <div key={check.table} className="flex min-w-0 items-center gap-2 rounded-xl border border-border/80 bg-background/50 px-3 py-2.5">
-            <span className={`h-2 w-2 shrink-0 rounded-full ${check.ok ? "bg-brand shadow-glow" : isLoading ? "animate-pulse bg-muted-foreground" : "bg-amber"}`} />
+        {(
+          data ?? checks.map((check) => ({ ...check, ok: false, latency: 0, message: "Checking" }))
+        ).map((check) => (
+          <div
+            key={check.table}
+            className="flex min-w-0 items-center gap-2 rounded-xl border border-border/80 bg-background/50 px-3 py-2.5"
+          >
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${check.ok ? "bg-brand shadow-glow" : isLoading ? "animate-pulse bg-muted-foreground" : "bg-amber"}`}
+            />
             <span className="min-w-0 flex-1 truncate text-xs">{check.label}</span>
             <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-              {check.ok ? `${check.latency}ms` : isLoading ? "…" : "Check failed"}
+              {check.ok ? `${check.latency}ms` : isLoading ? "â€¦" : "Check failed"}
             </span>
           </div>
         ))}
       </div>
       {failed.length > 0 && (
         <p className="mt-3 text-xs leading-relaxed text-amber">
-          {failed[0].label}: {failed[0].message}. If this is a new table, apply the matching Supabase migration before saving from admin.
+          {failed[0].label}: {failed[0].message}. If this is a new table, apply the matching
+          Supabase migration before saving from admin.
         </p>
       )}
     </section>
   );
 }
 
-function WebsiteContent({ demo }: { demo: boolean }) {
-  const [pageId, setPageId] = useState(SITE_CONTENT_PAGES[0].id);
+function WebsiteContent({ demo, initialPage }: { demo: boolean; initialPage?: string }) {
+  const [pageId, setPageId] = useState(initialPage ?? SITE_CONTENT_PAGES[0].id);
   const [values, setValues] = useState<Record<string, string>>(() => getSiteContent(pageId));
   const [savedValues, setSavedValues] = useState<Record<string, string>>(() =>
     getSiteContent(pageId),
@@ -1350,10 +1817,25 @@ function WebsiteContent({ demo }: { demo: boolean }) {
               (field) =>
                 field.image &&
                 (pageId !== "about" || !field.key.startsWith("about_photo_")) &&
-                !/^(\/[^/]|https?:\/\/)/i.test(String(values[field.key] ?? "").trim()),
+                String(values[field.key] ?? "").trim() &&
+                !isMediaUrl(String(values[field.key] ?? "")),
             );
             if (invalidImage) {
-              toast.error(`${invalidImage.label} needs a site path or an http(s) URL.`);
+              toast.error(
+                `${invalidImage.label} needs an uploaded image, a site path or an http(s) URL.`,
+              );
+              return;
+            }
+            const invalidVideo = page.fields.find(
+              (field) =>
+                field.video &&
+                String(values[field.key] ?? "").trim() &&
+                backgroundVideoSource(String(values[field.key])).type === "none",
+            );
+            if (invalidVideo) {
+              toast.error(
+                `${invalidVideo.label} needs a YouTube link or an uploaded MP4/WebM video.`,
+              );
               return;
             }
             setSaving(true);
@@ -1401,46 +1883,87 @@ function WebsiteContent({ demo }: { demo: boolean }) {
           >
             {page.fields
               .filter((field) => pageId !== "about" || !field.key.startsWith("about_photo_"))
-              .map((field) => (
-                <div key={field.key}>
-                  <label
-                    htmlFor={`site-${pageId}-${field.key}`}
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
-                  >
-                    {field.label}
-                  </label>
-                  {field.multiline ? (
-                    <textarea
-                      id={`site-${pageId}-${field.key}`}
-                      rows={4}
-                      value={values[field.key] ?? ""}
-                      onChange={(event) =>
-                        setValues((current) => ({ ...current, [field.key]: event.target.value }))
-                      }
-                      className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm leading-relaxed outline-none ring-brand/30 transition focus:border-brand focus:ring-2"
-                    />
-                  ) : (
-                    <input
-                      id={`site-${pageId}-${field.key}`}
-                      type="text"
-                      inputMode={field.image ? "url" : undefined}
-                      value={values[field.key] ?? ""}
-                      onChange={(event) =>
-                        setValues((current) => ({ ...current, [field.key]: event.target.value }))
-                      }
-                      className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none ring-brand/30 transition focus:border-brand focus:ring-2"
-                    />
-                  )}
-                  {field.image && values[field.key] && (
-                    <img
-                      src={values[field.key]}
-                      alt={`${field.label} preview`}
-                      loading="lazy"
-                      className="mt-3 aspect-video w-full max-w-sm rounded-xl border border-border bg-secondary object-cover"
-                    />
-                  )}
-                </div>
-              ))}
+              .map((field, index, visibleFields) => {
+                const heading =
+                  field.section && field.section !== visibleFields[index - 1]?.section ? (
+                    <div className="flex items-center gap-3 pt-2 first:pt-0">
+                      <h3 className="font-display text-base font-bold">{field.section}</h3>
+                      <span className="h-px flex-1 bg-border" />
+                    </div>
+                  ) : null;
+                const fieldValue = values[field.key] ?? "";
+                const update = (nextValue: string) =>
+                  setValues((current) => ({ ...current, [field.key]: nextValue }));
+                if (field.image) {
+                  return (
+                    <Fragment key={field.key}>
+                      {heading}
+                      <ImageField
+                        label={field.label}
+                        value={fieldValue}
+                        onChange={update}
+                        folder={`site/${pageId}`}
+                        defaultValue={field.defaultValue}
+                        hint={field.hint}
+                      />
+                    </Fragment>
+                  );
+                }
+                if (field.video) {
+                  return (
+                    <Fragment key={field.key}>
+                      {heading}
+                      <VideoField
+                        label={field.label}
+                        value={fieldValue}
+                        onChange={update}
+                        folder={`site/${pageId}`}
+                        defaultValue={field.defaultValue}
+                        hint={field.hint}
+                      />
+                    </Fragment>
+                  );
+                }
+                return (
+                  <Fragment key={field.key}>
+                    {heading}
+                    <div>
+                      <label
+                        htmlFor={`site-${pageId}-${field.key}`}
+                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
+                      >
+                        {field.label}
+                      </label>
+                      {field.multiline ? (
+                        <textarea
+                          id={`site-${pageId}-${field.key}`}
+                          rows={4}
+                          value={fieldValue}
+                          onChange={(event) => update(event.target.value)}
+                          className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm leading-relaxed outline-none ring-brand/30 transition focus:border-brand focus:ring-2"
+                        />
+                      ) : (
+                        <input
+                          id={`site-${pageId}-${field.key}`}
+                          type="text"
+                          inputMode={field.number ? "numeric" : undefined}
+                          value={fieldValue}
+                          onChange={(event) => {
+                            if (field.number && !/^\d{0,5}$/.test(event.target.value)) return;
+                            update(event.target.value);
+                          }}
+                          className={`mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none ring-brand/30 transition focus:border-brand focus:ring-2 ${field.number ? "max-w-[10rem]" : ""}`}
+                        />
+                      )}
+                      {field.hint && (
+                        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                          {field.hint}
+                        </p>
+                      )}
+                    </div>
+                  </Fragment>
+                );
+              })}
             {pageId === "about" && (
               <FieldGalleryEditor
                 photos={parseAboutFieldGallery(values)}
@@ -1460,7 +1983,7 @@ function WebsiteContent({ demo }: { demo: boolean }) {
               {loadError
                 ? "Not connected to live content"
                 : loading
-                  ? "Loading content…"
+                  ? "Loading contentâ€¦"
                   : dirty
                     ? "Unsaved changes"
                     : demo
@@ -1505,8 +2028,8 @@ const SORT_OPTIONS: Array<{ value: SortMode; label: string }> = [
   { value: "default", label: "Default order" },
   { value: "newest", label: "Recently updated" },
   { value: "oldest", label: "Oldest updated" },
-  { value: "az", label: "Title A–Z" },
-  { value: "za", label: "Title Z–A" },
+  { value: "az", label: "Title Aâ€“Z" },
+  { value: "za", label: "Title Zâ€“A" },
 ];
 
 function rowKey(row: Row, titleKey: string) {
@@ -1562,12 +2085,9 @@ function Collection({ tab, demo }: { tab: CollectionTab; demo: boolean }) {
         saveDemoRow(schema.table, row);
         return;
       }
-      const payload = { ...row };
+      const payload = productPayloadForSave({ ...row });
       delete payload["created_at"];
       delete payload["updated_at"];
-      if (payload["_builtIn"] && payload["image_url"] === payload["_defaultImage"]) {
-        payload["image_url"] = null;
-      }
       for (const key of Object.keys(payload)) {
         if (key.startsWith("_")) delete payload[key];
       }
@@ -1781,7 +2301,7 @@ function Collection({ tab, demo }: { tab: CollectionTab; demo: boolean }) {
           </select>
         </label>
         <span className="shrink-0 text-xs text-muted-foreground">
-          {visibleRows.length} of {rows.length} · {publishedCount} live
+          {visibleRows.length} of {rows.length} Â· {publishedCount} live
         </span>
       </div>
 
@@ -1995,6 +2515,7 @@ function Collection({ tab, demo }: { tab: CollectionTab; demo: boolean }) {
       {editing && (
         <EditorDrawer
           fields={schema.fields}
+          folder={schema.table}
           row={editing}
           busy={save.isPending}
           error={save.isError ? save.error.message : undefined}
@@ -2044,6 +2565,36 @@ function Collection({ tab, demo }: { tab: CollectionTab; demo: boolean }) {
                 return;
               }
               Object.assign(next, validated.value);
+            }
+            for (const field of schema.fields) {
+              if (field.type === "specs") {
+                next[field.key] = cleanSpecRows(toSpecRows(next[field.key]));
+              }
+              if (field.type === "spectables") {
+                const cleaned = cleanSpecTables(toSpecTables(next[field.key]));
+                if (cleaned.error) {
+                  toast.error(cleaned.error);
+                  return;
+                }
+                next[field.key] = cleaned.tables;
+              }
+              if (field.type === "image") {
+                const value = String(next[field.key] ?? "").trim();
+                if (value && !isMediaUrl(value)) {
+                  toast.error(
+                    `${field.label} needs an uploaded image, a site path or an http(s) URL.`,
+                  );
+                  return;
+                }
+                next[field.key] = value;
+              }
+              if (field.type === "gallery") {
+                const images = Array.isArray(next[field.key]) ? (next[field.key] as unknown[]) : [];
+                if (images.some((image) => !isMediaUrl(String(image)))) {
+                  toast.error("Every gallery image needs a valid image URL.");
+                  return;
+                }
+              }
             }
             for (const field of schema.fields.filter((item) => item.type === "json")) {
               if (typeof next[field.key] === "string") {
@@ -2106,8 +2657,8 @@ function DeleteConfirmation({
         </h2>
         <p id="delete-description" className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {reset
-            ? `“${title}” will return to its built-in catalogue content.`
-            : `“${title}” will be permanently removed. This action cannot be undone.`}
+            ? `â€œ${title}â€ will return to its built-in catalogue content.`
+            : `â€œ${title}â€ will be permanently removed. This action cannot be undone.`}
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <button
@@ -2135,6 +2686,7 @@ function DeleteConfirmation({
 
 function EditorDrawer({
   fields,
+  folder,
   row,
   busy,
   error,
@@ -2143,6 +2695,7 @@ function EditorDrawer({
   onSave,
 }: {
   fields: FieldDef[];
+  folder: string;
   row: Row;
   busy: boolean;
   error?: string;
@@ -2184,6 +2737,15 @@ function EditorDrawer({
 
   function set(key: string, value: unknown) {
     const next = { ...row, [key]: value };
+    // Keep the first gallery view in step with the main image it mirrors.
+    if (
+      key === "image_url" &&
+      Array.isArray(row["gallery_images"]) &&
+      row["gallery_images"].length > 0 &&
+      row["gallery_images"][0] === row["image_url"]
+    ) {
+      next["gallery_images"] = [value, ...(row["gallery_images"] as unknown[]).slice(1)];
+    }
     if (key === "title" && "slug" in row && !row["id"] && !String(row["slug"] ?? "").trim()) {
       next["slug"] = slugify(String(value));
     }
@@ -2204,21 +2766,29 @@ function EditorDrawer({
       className="fixed inset-0 z-50 flex justify-end bg-carbon/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label={row["id"] ? "Edit entry" : "New entry"}
+      aria-label={row["id"] || row["_builtIn"] ? "Edit entry" : "New entry"}
       onMouseDown={(event) => {
         if (event.currentTarget === event.target) requestClose();
       }}
     >
       <div
-        className={`h-dvh w-full overflow-y-auto border-l border-border bg-background px-5 shadow-deep sm:px-8 ${fields.some((field) => field.type === "richtext") ? "max-w-4xl" : "max-w-2xl"}`}
+        className={`h-dvh w-full overflow-y-auto border-l border-border bg-background px-5 shadow-deep sm:px-8 ${fields.some((field) => field.type === "richtext" || field.type === "spectables") ? "max-w-4xl" : "max-w-2xl"}`}
       >
         <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-border bg-background/95 px-5 py-5 backdrop-blur sm:-mx-8 sm:px-8">
           <div className="min-w-0 pr-4">
             <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-brand">
-              {row["id"] ? "Editing content" : "Creating content"}
+              {row["id"]
+                ? row["_builtIn"]
+                  ? "Editing customized catalogue machine"
+                  : "Editing content"
+                : row["_builtIn"]
+                  ? "Customizing built-in catalogue machine"
+                  : "Creating content"}
             </p>
             <h2 className="mt-1 truncate font-display text-xl font-bold">
-              {row["id"] ? String(row["title"] ?? "Edit entry") : "New entry"}
+              {row["id"] || row["_builtIn"]
+                ? String(row["title"] || row["name"] || "Edit entry")
+                : "New entry"}
             </h2>
           </div>
           <button
@@ -2231,16 +2801,6 @@ function EditorDrawer({
             <X className="h-4 w-4" />
           </button>
         </div>
-
-        {Boolean(row["cover_url"] || row["image_url"]) && (
-          <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
-            <img
-              src={String(row["cover_url"] || row["image_url"])}
-              alt="Content preview"
-              className="aspect-[16/7] w-full object-cover"
-            />
-          </div>
-        )}
 
         {error && (
           <p
@@ -2274,131 +2834,244 @@ function EditorDrawer({
                     );
                   })
                 : f.options;
-            return (
-              <div key={f.key} className={wrap}>
-                {f.type === "bool" ? (
-                  <label className="mt-2 flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(value)}
-                      onChange={(e) => set(f.key, e.target.checked)}
-                      className="h-4 w-4 accent-[var(--brand)]"
-                    />
-                    {f.label}
-                  </label>
-                ) : (
-                  <>
-                    <label
-                      htmlFor={f.key}
-                      className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
-                    >
-                      {f.label}
-                      {f.required && (
-                        <span className="ml-1 text-brand" aria-hidden="true">
-                          *
-                        </span>
-                      )}
-                    </label>
-                    {f.type === "richtext" ? (
-                      <RichTextEditor
-                        value={String(value ?? "")}
-                        onChange={(nextValue) => set(f.key, nextValue)}
-                        onTitle={(title) => {
-                          if (!String(row["title"] ?? "").trim()) set("title", title);
-                        }}
-                      />
-                    ) : f.type === "textarea" ? (
-                      <textarea
-                        id={f.key}
-                        required={f.required}
-                        rows={f.key === "body" ? 12 : 3}
-                        value={String(value ?? "")}
-                        onChange={(e) => set(f.key, e.target.value)}
-                        className={input}
-                      />
-                    ) : f.type === "select" ? (
-                      <select
-                        id={f.key}
-                        value={String(value ?? "")}
-                        onChange={(e) => set(f.key, e.target.value)}
-                        className={input}
-                      >
-                        {options?.map((option) => {
-                          const optionValue = typeof option === "string" ? option : option.value;
-                          const optionLabel = typeof option === "string" ? option : option.label;
-                          return (
-                            <option key={optionValue} value={optionValue}>
-                              {optionLabel}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    ) : f.type === "list" ? (
-                      <input
-                        id={f.key}
-                        value={
-                          Array.isArray(value)
-                            ? (value as string[]).join(", ")
-                            : String(value ?? "")
-                        }
-                        onChange={(e) =>
-                          set(
-                            f.key,
-                            e.target.value
-                              .split(",")
-                              .map((s) => s.trim())
-                              .filter(Boolean),
-                          )
-                        }
-                        className={input}
-                      />
-                    ) : f.type === "json" ? (
-                      <textarea
-                        id={f.key}
-                        rows={6}
-                        value={
-                          typeof value === "string" ? value : JSON.stringify(value ?? [], null, 2)
-                        }
-                        onChange={(e) => set(f.key, e.target.value)}
-                        className={`${input} font-mono text-xs`}
-                      />
-                    ) : (
-                      <input
-                        id={f.key}
-                        required={f.required}
-                        type="text"
-                        inputMode={f.type === "number" ? "numeric" : undefined}
-                        pattern={f.type === "number" ? "[0-9]*" : undefined}
-                        maxLength={
-                          isCareerEditor
-                            ? f.key === "qualification"
-                              ? 300
-                              : f.key === "title" || f.key === "experience"
-                                ? 160
-                                : undefined
-                            : undefined
-                        }
-                        value={String(value ?? "")}
-                        onChange={(e) => {
-                          if (f.type === "number" && !/^\d*$/.test(e.target.value)) return;
-                          set(
-                            f.key,
-                            f.type === "number" && e.target.value !== ""
-                              ? Number(e.target.value)
-                              : e.target.value,
-                          );
-                        }}
-                        className={input}
-                      />
-                    )}
-                    {f.hint && (
-                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                        {f.hint}
-                      </p>
-                    )}
-                  </>
-                )}
+            const groupHeading = f.group ? (
+              <div className="mt-3 flex items-center gap-3 sm:col-span-2 first:mt-0">
+                <h3 className="font-display text-sm font-bold">{f.group}</h3>
+                <span className="h-px flex-1 bg-border" />
               </div>
+            ) : null;
+            const builtIn = row["_builtIn"] === true;
+            if (f.type === "image") {
+              return (
+                <Fragment key={f.key}>
+                  {groupHeading}
+                  <div className={wrap}>
+                    <ImageField
+                      label={f.label}
+                      value={String(value ?? "")}
+                      onChange={(nextValue) => set(f.key, nextValue)}
+                      folder={`${folder}/${String(row["slug"] || "shared")}`}
+                      defaultValue={
+                        builtIn && f.key === "image_url"
+                          ? String(row["_defaultImage"] ?? "")
+                          : undefined
+                      }
+                      hint={f.hint}
+                      allowClear={!builtIn}
+                    />
+                  </div>
+                </Fragment>
+              );
+            }
+            if (f.type === "gallery") {
+              const images = Array.isArray(value) ? (value as unknown[]).map(String) : [];
+              const captions = Array.isArray(row["gallery_captions"])
+                ? (row["gallery_captions"] as unknown[]).map(String)
+                : [];
+              return (
+                <Fragment key={f.key}>
+                  {groupHeading}
+                  <div className={wrap}>
+                    <GalleryField
+                      label={f.label}
+                      items={images.map((url, index) => ({ url, caption: captions[index] ?? "" }))}
+                      onChange={(items) =>
+                        onChange({
+                          ...row,
+                          [f.key]: items.map((item) => item.url),
+                          gallery_captions: items.some((item) => item.caption.trim())
+                            ? items.map((item) => item.caption)
+                            : [],
+                        })
+                      }
+                      folder={`${folder}/${String(row["slug"] || "shared")}`}
+                      mainImage={String(row["image_url"] ?? "")}
+                      onSetMain={(url) => onChange({ ...row, image_url: url })}
+                      isDefault={
+                        builtIn
+                          ? sameJson(images, row["_defaultGallery"]) &&
+                            sameJson(row["gallery_captions"], row["_defaultCaptions"])
+                          : undefined
+                      }
+                      onReset={
+                        builtIn
+                          ? () =>
+                              onChange({
+                                ...row,
+                                [f.key]: row["_defaultGallery"],
+                                gallery_captions: row["_defaultCaptions"],
+                              })
+                          : undefined
+                      }
+                      hint={f.hint}
+                    />
+                  </div>
+                </Fragment>
+              );
+            }
+            if (f.type === "specs") {
+              const specRows = toSpecRows(value);
+              return (
+                <Fragment key={f.key}>
+                  {groupHeading}
+                  <div className={wrap}>
+                    <SpecListEditor
+                      label={f.label}
+                      rows={specRows}
+                      onChange={(nextRows) => set(f.key, nextRows)}
+                      hint={f.hint}
+                      isDefault={builtIn ? sameJson(value, row["_defaultSpecs"]) : undefined}
+                      onReset={builtIn ? () => set(f.key, row["_defaultSpecs"]) : undefined}
+                    />
+                  </div>
+                </Fragment>
+              );
+            }
+            if (f.type === "spectables") {
+              return (
+                <Fragment key={f.key}>
+                  {groupHeading}
+                  <div className={wrap}>
+                    <SpecTablesEditor
+                      label={f.label}
+                      tables={toSpecTables(value)}
+                      onChange={(tables) => set(f.key, tables)}
+                      hint={f.hint}
+                      isDefault={builtIn ? sameJson(value, row["_defaultTables"]) : undefined}
+                      onReset={builtIn ? () => set(f.key, row["_defaultTables"]) : undefined}
+                    />
+                  </div>
+                </Fragment>
+              );
+            }
+            return (
+              <Fragment key={f.key}>
+                {groupHeading}
+                <div className={wrap}>
+                  {f.type === "bool" ? (
+                    <label className="mt-2 flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(value)}
+                        onChange={(e) => set(f.key, e.target.checked)}
+                        className="h-4 w-4 accent-[var(--brand)]"
+                      />
+                      {f.label}
+                    </label>
+                  ) : (
+                    <>
+                      <label
+                        htmlFor={f.key}
+                        className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
+                      >
+                        {f.label}
+                        {f.required && (
+                          <span className="ml-1 text-brand" aria-hidden="true">
+                            *
+                          </span>
+                        )}
+                      </label>
+                      {f.type === "richtext" ? (
+                        <RichTextEditor
+                          value={String(value ?? "")}
+                          onChange={(nextValue) => set(f.key, nextValue)}
+                          onTitle={(title) => {
+                            if (!String(row["title"] ?? "").trim()) set("title", title);
+                          }}
+                        />
+                      ) : f.type === "textarea" ? (
+                        <textarea
+                          id={f.key}
+                          required={f.required}
+                          rows={f.key === "body" ? 12 : 3}
+                          value={String(value ?? "")}
+                          onChange={(e) => set(f.key, e.target.value)}
+                          className={input}
+                        />
+                      ) : f.type === "select" ? (
+                        <select
+                          id={f.key}
+                          value={String(value ?? "")}
+                          onChange={(e) => set(f.key, e.target.value)}
+                          className={input}
+                        >
+                          {options?.map((option) => {
+                            const optionValue = typeof option === "string" ? option : option.value;
+                            const optionLabel = typeof option === "string" ? option : option.label;
+                            return (
+                              <option key={optionValue} value={optionValue}>
+                                {optionLabel}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      ) : f.type === "list" ? (
+                        <input
+                          id={f.key}
+                          value={
+                            Array.isArray(value)
+                              ? (value as string[]).join(", ")
+                              : String(value ?? "")
+                          }
+                          onChange={(e) =>
+                            set(
+                              f.key,
+                              e.target.value
+                                .split(",")
+                                .map((s) => s.trim())
+                                .filter(Boolean),
+                            )
+                          }
+                          className={input}
+                        />
+                      ) : f.type === "json" ? (
+                        <textarea
+                          id={f.key}
+                          rows={6}
+                          value={
+                            typeof value === "string" ? value : JSON.stringify(value ?? [], null, 2)
+                          }
+                          onChange={(e) => set(f.key, e.target.value)}
+                          className={`${input} font-mono text-xs`}
+                        />
+                      ) : (
+                        <input
+                          id={f.key}
+                          required={f.required}
+                          type="text"
+                          inputMode={f.type === "number" ? "numeric" : undefined}
+                          pattern={f.type === "number" ? "[0-9]*" : undefined}
+                          maxLength={
+                            isCareerEditor
+                              ? f.key === "qualification"
+                                ? 300
+                                : f.key === "title" || f.key === "experience"
+                                  ? 160
+                                  : undefined
+                              : undefined
+                          }
+                          value={String(value ?? "")}
+                          onChange={(e) => {
+                            if (f.type === "number" && !/^\d*$/.test(e.target.value)) return;
+                            set(
+                              f.key,
+                              f.type === "number" && e.target.value !== ""
+                                ? Number(e.target.value)
+                                : e.target.value,
+                            );
+                          }}
+                          className={input}
+                        />
+                      )}
+                      {f.hint && (
+                        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                          {f.hint}
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              </Fragment>
             );
           })}
 
@@ -2598,7 +3271,7 @@ function RichTextEditor({
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
-        <span>Markdown formatting · DOCX headings, lists and emphasis are preserved</span>
+        <span>Markdown formatting Â· DOCX headings, lists and emphasis are preserved</span>
         <span>{value.trim() ? value.trim().split(/\s+/).length : 0} words</span>
       </div>
     </div>
@@ -2765,7 +3438,7 @@ function Enquiries({
       `Email: ${row.email}`,
       row.phone ? `Phone: ${row.phone}` : "",
       `Received: ${leadDate(row.created_at)}`,
-      `Status: ${row.status}${row.priority ? ` · Priority: ${row.priority}` : ""}`,
+      `Status: ${row.status}${row.priority ? ` Â· Priority: ${row.priority}` : ""}`,
       ownerName(row) ? `Owner: ${ownerName(row)}` : "",
       "",
       "Message:",
@@ -2855,7 +3528,7 @@ function Enquiries({
       row.message,
       row.internal_notes,
     ]);
-    // The byte-order mark makes Excel read the file as UTF-8 (₹, accents, Hindi names).
+    // The byte-order mark makes Excel read the file as UTF-8 (â‚¹, accents, Hindi names).
     const blob = new Blob(
       ["\uFEFF" + [header, ...lines].map((line) => line.map(escape).join(",")).join("\r\n")],
       {
@@ -3004,7 +3677,7 @@ function Enquiries({
                   className={`h-2 w-2 rounded-full ${r.status === "new" ? "bg-brand shadow-glow" : "bg-muted-foreground/40"}`}
                 />
                 <div className="font-display text-lg font-semibold">{r.name}</div>
-                {r.company && <span className="text-sm text-muted-foreground">· {r.company}</span>}
+                {r.company && <span className="text-sm text-muted-foreground">Â· {r.company}</span>}
                 <button
                   type="button"
                   onClick={() => void copyText(leadText(r), "Lead details")}
@@ -3217,7 +3890,7 @@ function Enquiries({
       )}
       {deletingLead && (
         <DeleteConfirmation
-          title={`${deletingLead.name}${deletingLead.company ? ` · ${deletingLead.company}` : ""}`}
+          title={`${deletingLead.name}${deletingLead.company ? ` Â· ${deletingLead.company}` : ""}`}
           busy={remove.isPending}
           onCancel={() => setDeletingLead(null)}
           onConfirm={() => remove.mutate(deletingLead.id)}
@@ -3312,15 +3985,18 @@ function Team({
     onError: (error: Error) => toast.error(error.message),
   });
 
-  async function resendOtp(member: TeamMember) {
-    const email = member.email;
-    if (!email) return;
+  async function resendInvite(member: TeamMember) {
+    if (!member.email) return;
+    if (demo) {
+      toast.info("Demo mode does not send email.");
+      return;
+    }
     setResendingId(member.id);
     try {
-      await requestAuthEmail({ data: { email, flow: "sign_in" } });
-      toast.success(`Sign-in code sent to ${email}.`);
+      const result = await resendTeamInvite({ data: { userId: member.id } });
+      toast.success(`Invitation code sent to ${result.email}.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not send the sign-in code.");
+      toast.error(error instanceof Error ? error.message : "Could not send the invitation.");
     } finally {
       setResendingId(null);
     }
@@ -3352,8 +4028,8 @@ function Team({
       </p>
       <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">Team & access</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Add authorised team members. They receive a one-time sign-in code by email; no password
-        needs to be shared.
+        Add authorised team members. They receive a branded invitation with a one-time sign-in code;
+        no password needs to be shared. After signing in they can set a password under My Profile.
       </p>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -3455,12 +4131,25 @@ function Team({
                   </button>
                   <button
                     type="button"
-                    disabled={!member.active || resendingId !== null}
-                    onClick={() => void resendOtp(member)}
+                    disabled={
+                      !member.active ||
+                      resendingId !== null ||
+                      (member.id !== userId && !canManage(member))
+                    }
+                    title={
+                      member.active
+                        ? "Email a new one-time sign-in code"
+                        : "Activate this member first"
+                    }
+                    onClick={() => void resendInvite(member)}
                     className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {resendingId === member.id && <Loader2 className="h-3 w-3 animate-spin" />}
-                    Send code
+                    {resendingId === member.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Mail className="h-3 w-3" />
+                    )}
+                    Resend invite
                   </button>
                 </div>
               ))}
@@ -3526,10 +4215,11 @@ function Team({
             ) : (
               <UserPlus className="h-4 w-4" />
             )}{" "}
-            Create & send OTP
+            Create & send invite
           </button>
           <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            Supabase generates each secure code and Modtech sends it through Brevo.
+            Supabase generates each secure code and Modtech sends it through Brevo. If email is not
+            set up yet, the account is still created and you can use â€œResend inviteâ€ later.
           </p>
         </form>
       </div>
@@ -3693,7 +4383,7 @@ function AnnouncementSettings({ demo }: { demo: boolean }) {
                         message={values.message.trim() || "Your announcement will appear here"}
                       />
                       {values.redirect_url.trim() && (
-                        <span className="font-semibold text-brand-foreground/75">Explore ↗</span>
+                        <span className="font-semibold text-brand-foreground/75">Explore â†—</span>
                       )}
                     </span>
                   ))}
@@ -3932,12 +4622,15 @@ function Settings({ demo }: { demo: boolean }) {
   );
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-3xl">
       <h1 className="font-display text-2xl font-bold tracking-tight">Email Settings</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Set where new website enquiries and customer replies are sent. Modtech uses the active,
         verified Brevo sender automatically.
       </p>
+      <div className="mt-8">
+        <EmailDeliveryCard demo={demo} />
+      </div>
       {isLoading ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-card" />
       ) : error ? (
@@ -3960,10 +4653,15 @@ function Settings({ demo }: { demo: boolean }) {
           }}
         >
           {missingRequired.length > 0 && (
-            <div className="flex items-start gap-3 rounded-xl border border-amber/40 bg-amber/10 p-4 text-sm text-amber" role="status">
+            <div
+              className="flex items-start gap-3 rounded-xl border border-amber/40 bg-amber/10 p-4 text-sm text-amber"
+              role="status"
+            >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <p className="leading-relaxed">
-                Lead email delivery is not fully configured. Add {missingRequired.map((field) => field.label).join(", ")} and save before relying on enquiry notifications.
+                Lead email delivery is not fully configured. Add{" "}
+                {missingRequired.map((field) => field.label).join(", ")} and save before relying on
+                enquiry notifications.
               </p>
             </div>
           )}

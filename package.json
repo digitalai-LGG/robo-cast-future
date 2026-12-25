@@ -24,6 +24,8 @@
     "test:product-admin": "node --env-file=.env.local scripts/test-product-taxonomy.mjs",
     "test:admin-demo": "node scripts/test-admin-demo.mjs",
     "test:public-connection": "node --env-file=.env scripts/test-public-connection.mjs",
+    "test:admin-setup": "node --env-file=.env scripts/check-admin-setup.mjs",
+    "test:brevo": "node --env-file=.env scripts/check-brevo.mjs",
     "test:enquiry-rate-limit": "node --env-file=.env.local scripts/test-enquiry-rate-limit.mjs"
   },
   "dependencies": {

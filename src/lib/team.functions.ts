@@ -2,6 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+/** Escapes LIKE wildcards so an address such as john_doe@ matches only itself. */
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
 const teamRoleSchema = z.enum(["admin", "editor", "sales_manager", "sales"]);
 
 const inviteSchema = z.object({
@@ -32,6 +37,44 @@ function escapeHtml(value: string) {
   );
 }
 
+type ActivityChanges = Record<string, { old: unknown; new: unknown }>;
+
+/**
+ * Team and lead-assignment changes run with the service role, so database
+ * triggers cannot see who made them. Record them here with the verified
+ * requester. Logging must never undo or block the change itself.
+ */
+async function recordActivity(entry: {
+  actorId: string;
+  action: "create" | "update" | "delete";
+  tableName: string;
+  recordId: string;
+  recordLabel: string;
+  changes: ActivityChanges;
+}) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: actor } = await supabaseAdmin
+      .from("profiles")
+      .select("email, full_name")
+      .eq("id", entry.actorId)
+      .maybeSingle();
+    const { error } = await supabaseAdmin.from("admin_activity_log" as never).insert({
+      actor_id: entry.actorId,
+      actor_email: actor?.email ?? null,
+      actor_name: actor?.full_name ?? null,
+      action: entry.action,
+      table_name: entry.tableName,
+      record_id: entry.recordId,
+      record_label: entry.recordLabel.slice(0, 200),
+      changes: entry.changes,
+    } as never);
+    if (error) console.warn("Activity log entry was not recorded.", error.message);
+  } catch (error) {
+    console.warn("Activity log entry was not recorded.", error);
+  }
+}
+
 async function requesterRole(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
@@ -54,49 +97,106 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
-      email_confirm: true,
-      user_metadata: { full_name: data.fullName },
-    });
-    if (createError || !created.user) {
-      throw new Error(createError?.message ?? "Could not create team member.");
+    const email = data.email.toLowerCase();
+
+    // An earlier invite may have created the login but failed before the role was
+    // saved. Reuse that account instead of failing with "already registered".
+    const { data: existingProfile, error: existingError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, full_name")
+      .ilike("email", escapeLike(email))
+      .maybeSingle();
+    if (existingError) throw existingError;
+
+    let userId: string;
+    let reused = false;
+    if (existingProfile) {
+      const { data: existingRoles, error: existingRoleError } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", existingProfile.id);
+      if (existingRoleError) throw existingRoleError;
+      if (existingRoles?.length) {
+        throw new Error(
+          `${email} is already a team member. Use "Resend invite" in the list to send a new code.`,
+        );
+      }
+      userId = existingProfile.id;
+      reused = true;
+    } else {
+      const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        user_metadata: { full_name: data.fullName },
+      });
+      if (createError || !created.user) {
+        const message = createError?.message ?? "Could not create team member.";
+        throw new Error(
+          /already.*registered|already exists/i.test(message)
+            ? `${email} already has a login but no profile. Ask a developer to check the profiles table.`
+            : message,
+        );
+      }
+      userId = created.user.id;
     }
 
     const { error: profileError } = await supabaseAdmin.from("profiles").upsert({
-      id: created.user.id,
-      email: data.email,
+      id: userId,
+      email,
       full_name: data.fullName,
       active: true,
     });
     if (profileError) {
-      await supabaseAdmin.auth.admin.deleteUser(created.user.id);
+      if (!reused) await supabaseAdmin.auth.admin.deleteUser(userId);
       throw profileError;
     }
 
     const { error: roleError } = await supabaseAdmin.from("user_roles").insert({
-      user_id: created.user.id,
+      user_id: userId,
       role: data.role,
     });
     if (roleError) {
-      await supabaseAdmin.auth.admin.deleteUser(created.user.id);
+      if (!reused) await supabaseAdmin.auth.admin.deleteUser(userId);
       throw roleError;
     }
 
     let otpError: unknown;
     try {
       const { sendAuthEmailForExistingUser } = await import("@/lib/auth-email.server");
-      const delivery = await sendAuthEmailForExistingUser(data.email, "invite", data.fullName);
-      if (!delivery.sent) otpError = new Error("Invitation email was rate limited.");
+      const delivery = await sendAuthEmailForExistingUser(email, "invite", data.fullName);
+      if (!delivery.sent) {
+        otpError = new Error(
+          delivery.reason === "rate_limit"
+            ? "an invitation was sent less than a minute ago"
+            : "the account is not active",
+        );
+      }
     } catch (error) {
       otpError = error;
     }
 
+    await recordActivity({
+      actorId: context.userId,
+      action: "create",
+      tableName: "team",
+      recordId: userId,
+      recordLabel: `${data.fullName} <${email}>`,
+      changes: {
+        full_name: { old: existingProfile?.full_name ?? null, new: data.fullName },
+        email: { old: null, new: email },
+        role: { old: null, new: data.role },
+      },
+    });
+
     return {
       ok: true,
-      userId: created.user.id,
+      userId,
       otpSent: !otpError,
-      warning: otpError ? "Account created, but the invitation email could not be sent." : null,
+      warning: otpError
+        ? `Account created, but the invitation email was not sent: ${
+            otpError instanceof Error ? otpError.message : String(otpError)
+          }. Fix it, then use "Resend invite".`
+        : null,
     };
   });
 
@@ -110,6 +210,11 @@ export const assignLead = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: previousLead } = await supabaseAdmin
+      .from("enquiries")
+      .select("assigned_to")
+      .eq("id", data.enquiryId)
+      .maybeSingle();
     if (data.assignedTo) {
       const [{ data: assignee }, { data: assigneeRoles }] = await Promise.all([
         supabaseAdmin
@@ -138,6 +243,33 @@ export const assignLead = createServerFn({ method: "POST" })
       action: data.assignedTo ? "assigned" : "unassigned",
       details: { assigned_to: data.assignedTo },
     });
+
+    const assigneeIds = [previousLead?.assigned_to, data.assignedTo].filter((id): id is string =>
+      Boolean(id),
+    );
+    const { data: assigneeProfiles } = assigneeIds.length
+      ? await supabaseAdmin.from("profiles").select("id, email, full_name").in("id", assigneeIds)
+      : { data: [] };
+    const personLabel = (id: string | null | undefined) => {
+      if (!id) return null;
+      const person = assigneeProfiles?.find((profile) => profile.id === id);
+      return person?.full_name || person?.email || id;
+    };
+    if ((previousLead?.assigned_to ?? null) !== data.assignedTo) {
+      await recordActivity({
+        actorId: context.userId,
+        action: "update",
+        tableName: "enquiries",
+        recordId: data.enquiryId,
+        recordLabel: lead.company ? `${lead.name} (${lead.company})` : lead.name,
+        changes: {
+          assigned_to: {
+            old: personLabel(previousLead?.assigned_to),
+            new: personLabel(data.assignedTo),
+          },
+        },
+      });
+    }
 
     let notified = false;
     if (data.assignedTo && process.env["BREVO_API_KEY"]) {
@@ -230,6 +362,12 @@ export const updateTeamMember = createServerFn({ method: "POST" })
       throw new Error("Sales managers can only manage sales people.");
     }
 
+    const { data: previousProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("email, full_name, active")
+      .eq("id", data.userId)
+      .maybeSingle();
+
     const { error: insertError } = await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: data.userId, role: data.role }, { onConflict: "user_id,role" });
@@ -250,5 +388,157 @@ export const updateTeamMember = createServerFn({ method: "POST" })
       .eq("id", data.userId);
     if (profileError) throw profileError;
 
+    const changes: ActivityChanges = {};
+    const previousRole = currentRoles?.map((item) => item.role).join(", ") || null;
+    if (previousRole !== data.role) changes.role = { old: previousRole, new: data.role };
+    if (previousProfile && previousProfile.active !== data.active) {
+      changes.active = { old: previousProfile.active, new: data.active };
+    }
+    if (data.fullName !== undefined && previousProfile?.full_name !== data.fullName) {
+      changes.full_name = { old: previousProfile?.full_name ?? null, new: data.fullName };
+    }
+    if (Object.keys(changes).length > 0) {
+      await recordActivity({
+        actorId: context.userId,
+        action: "update",
+        tableName: "team",
+        recordId: data.userId,
+        recordLabel:
+          previousProfile?.full_name || previousProfile?.email || data.fullName || data.userId,
+        changes,
+      });
+    }
+
     return { ok: true };
+  });
+
+const resendInviteSchema = z.object({ userId: z.string().uuid() });
+
+/**
+ * Sends a fresh invitation code to an existing member. Unlike the public sign-in
+ * request, it reports the real delivery error to the administrator.
+ */
+export const resendTeamInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => resendInviteSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const roles = await requesterRole(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: profile, error: profileError }, { data: targetRoles, error: roleError }] =
+      await Promise.all([
+        supabaseAdmin
+          .from("profiles")
+          .select("email, full_name, active")
+          .eq("id", data.userId)
+          .maybeSingle(),
+        supabaseAdmin.from("user_roles").select("role").eq("user_id", data.userId),
+      ]);
+    if (profileError || roleError) throw profileError ?? roleError;
+    const targetIsSales = targetRoles?.some((item) => item.role === "sales") ?? false;
+    if (!roles.includes("admin") && !(roles.includes("sales_manager") && targetIsSales)) {
+      throw new Error("You do not have permission to invite this member.");
+    }
+    if (!profile?.email) throw new Error("This member has no email address.");
+    if (!profile.active) throw new Error("Activate this member before sending an invite.");
+
+    const { sendAuthEmailForExistingUser } = await import("@/lib/auth-email.server");
+    const delivery = await sendAuthEmailForExistingUser(
+      profile.email,
+      "invite",
+      profile.full_name ?? "",
+    );
+    if (!delivery.sent) {
+      throw new Error(
+        delivery.reason === "rate_limit"
+          ? "An invitation was sent less than a minute ago. Please wait before resending."
+          : "This member is not active.",
+      );
+    }
+    return { ok: true, email: profile.email };
+  });
+
+const ownProfileSchema = z.object({ fullName: z.string().trim().min(2).max(120) });
+
+/** Lets any signed-in team member change their own display name. */
+export const updateOwnProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => ownProfileSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: previous } = await supabaseAdmin
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({ full_name: data.fullName })
+      .eq("id", context.userId);
+    if (error) throw error;
+    await supabaseAdmin.auth.admin
+      .updateUserById(context.userId, { user_metadata: { full_name: data.fullName } })
+      .catch(() => undefined);
+    if ((previous?.full_name ?? "") !== data.fullName) {
+      await recordActivity({
+        actorId: context.userId,
+        action: "update",
+        tableName: "team",
+        recordId: context.userId,
+        recordLabel: previous?.email || data.fullName,
+        changes: { full_name: { old: previous?.full_name ?? null, new: data.fullName } },
+      });
+    }
+    return { ok: true };
+  });
+
+/** Records a self-service password change (the password itself never leaves Supabase). */
+export const recordPasswordChange = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("email, full_name")
+      .eq("id", context.userId)
+      .maybeSingle();
+    await recordActivity({
+      actorId: context.userId,
+      action: "update",
+      tableName: "team",
+      recordId: context.userId,
+      recordLabel: profile?.full_name || profile?.email || context.userId,
+      changes: { password: { old: "••••", new: "changed" } },
+    });
+    return { ok: true };
+  });
+
+async function requireAdmin(userId: string) {
+  const roles = await requesterRole(userId);
+  if (!roles.includes("admin")) throw new Error("Only a super admin can manage email delivery.");
+}
+
+/** Brevo health for the admin dashboard: configured, key valid, verified sender. */
+export const getEmailStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context.userId);
+    const { getEmailServiceStatus } = await import("@/lib/brevo.server");
+    return getEmailServiceStatus();
+  });
+
+/** Sends a test email to the signed-in administrator's own address. */
+export const sendTestEmailToSelf = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("email, full_name")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (!profile?.email) throw new Error("Your profile has no email address.");
+    const { sendTestEmail } = await import("@/lib/auth-email.server");
+    const result = await sendTestEmail(profile.email, profile.full_name ?? "");
+    return { ok: true, to: profile.email, sender: result.sender };
   });

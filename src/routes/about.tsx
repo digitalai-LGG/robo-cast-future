@@ -21,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { DragRail } from "@/components/drag-rail";
-import { YouTubeBackground } from "@/components/youtube-background";
+import { BackgroundVideo } from "@/components/background-video";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { stats } from "@/content/site-data";
@@ -185,6 +185,7 @@ function AboutPage() {
   useRevealOnScroll();
   const content = useSiteContent("about");
   const industriesContent = useSiteContent("industries");
+  const media = useSiteContent("media_videos");
   const fieldPhotos = parseAboutFieldGallery(content).filter((photo) =>
     isAboutPhotoUrl(photo.image_url),
   );
@@ -193,11 +194,12 @@ function AboutPage() {
     <PageShell>
       <section className="home-hero on-dark relative isolate overflow-hidden border-b border-border bg-carbon lg:min-h-[680px]">
         <div className="relative isolate aspect-video w-full overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-          <YouTubeBackground
-            videoId="OVS9l9h-Bbc"
+          <BackgroundVideo
+            video={media.about_video}
+            startAt={media.about_video_start}
             title="About Modtech background video"
             priority
-            fallbackImageSrc="/modtech-about-video-poster.webp"
+            posterSrc={media.about_poster}
             playingClassName="opacity-100"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon/50 via-transparent to-transparent lg:hidden" />
