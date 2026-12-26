@@ -12,7 +12,9 @@ import {
   Instagram,
   Linkedin,
   MapPin,
+  ShoppingCart,
   UserRound,
+  Wrench,
   Youtube,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
@@ -166,6 +168,16 @@ function SiteFooter() {
       label: "Customer Support",
       email: content.support_email || companyContact.supportEmail,
       Icon: Headset,
+    },
+    {
+      label: "Spare Enquiries",
+      email: content.spares_email || "spares@modtechworld.com",
+      Icon: Wrench,
+    },
+    {
+      label: "Purchase Enquiries",
+      email: content.purchase_email || "purchase@modtechworld.com",
+      Icon: ShoppingCart,
     },
     {
       label: "Human Resources",

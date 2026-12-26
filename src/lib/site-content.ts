@@ -557,6 +557,16 @@ export const SITE_CONTENT_PAGES: SiteContentPage[] = [
         defaultValue: "customercare@modtechworld.com",
       },
       {
+        key: "spares_email",
+        label: "Spare enquiries email",
+        defaultValue: "spares@modtechworld.com",
+      },
+      {
+        key: "purchase_email",
+        label: "Purchase enquiries email",
+        defaultValue: "purchase@modtechworld.com",
+      },
+      {
         key: "address",
         label: "Office address",
         defaultValue:
