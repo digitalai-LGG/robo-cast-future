@@ -1924,6 +1924,11 @@ export const upcomingEvents: Array<{
   image?: string;
 }> = [
   {
+    title: "IFEX 2027",
+    date: "February 8th – 10th, 2027",
+    location: "India Expo Centre & Mart, Greater Noida · India",
+  },
+  {
     title: "EICF Dresden",
     date: "May 18th – 21st, 2027",
     location: "ICD, Dresden · Germany",
@@ -1934,12 +1939,6 @@ export const upcomingEvents: Array<{
     date: "May 19th – 22nd, 2027",
     location: "NCEC, Tianjin · China",
     image: "/events/metal-china-2027.png",
-  },
-  {
-    title: "LITMASH.RUSSIA & METALLURGY.RUSSIA",
-    date: "June 8th – 10th, 2027",
-    location: "VDNH Expo, Moscow · Russia",
-    image: "/events/litmash-russia-2027.png",
   },
   {
     title: "GIFA, Dusseldorf",
