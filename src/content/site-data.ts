@@ -1927,6 +1927,7 @@ export const upcomingEvents: Array<{
     title: "IFEX 2027",
     date: "February 8th – 10th, 2027",
     location: "India Expo Centre & Mart, Greater Noida · India",
+    image: "/events/ifex-2027.png",
   },
   {
     title: "EICF Dresden",

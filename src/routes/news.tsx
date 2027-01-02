@@ -478,7 +478,7 @@ export function BlogsPage() {
                         className="h-full w-full object-contain p-4"
                       />
                     ) : (
-                      <span className="px-6 text-center font-display text-lg font-bold leading-snug text-carbon">
+                      <span className="px-6 text-center font-display text-lg font-bold leading-snug text-neutral-900">
                         {event.title}
                       </span>
                     )}
@@ -523,7 +523,7 @@ export function BlogsPage() {
                         className="h-full w-full object-contain p-4"
                       />
                     ) : (
-                      <span className="px-6 text-center font-display text-lg font-bold leading-snug text-carbon">
+                      <span className="px-6 text-center font-display text-lg font-bold leading-snug text-neutral-900">
                         {selectedEvent.title}
                       </span>
                     )}
